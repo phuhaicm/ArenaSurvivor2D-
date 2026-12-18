@@ -95,9 +95,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
             upgradePanel.SetActive(false);
         }
 
-        RefeshButtonTexts();
-        RefeshRerollButton();
-        RefeshSkipButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
+        RefreshSkipButton();
     }
 
     protected override void OnEnable()
@@ -136,10 +136,10 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         SanitizeButtonChildren(skipButton);
     }
 
-    private void SanitizeButtonChildren(Button parentButton)
+    private void SanitizeButtonChildren(Button parentButton)//cơ chế dọn rác raycast
     {
         if (parentButton == null) return;
-
+    //tắt các nút con vô tình lồng vào bên trong
         Button[] childButtons = parentButton.GetComponentsInChildren<Button>(true);
         for (int i = 0; i < childButtons.Length; i++)
         {
@@ -148,7 +148,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
                 childButtons[i].enabled = false;
             }
         }
-
+        //Tắt raycastTarget trên toàn bộ chữ text con
         TMP_Text[] childTexts = parentButton.GetComponentsInChildren<TMP_Text>(true);
         for (int i = 0; i < childTexts.Length; i++)
         {
@@ -320,9 +320,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
         pendingUpgradeChoices = 0;
         currentChoices.Clear();
-        RefeshButtonTexts();
-        RefeshRerollButton();
-        RefeshSkipButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
+        RefreshSkipButton();
     }
 
     protected void SetUpgradePanelMenu(bool isChoosingUpgrade)
@@ -348,8 +348,8 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
             HidePanel();
             return;
         }
-        RefeshButtonTexts();
-        RefeshRerollButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
     }
 
     protected void HandleSkipButtonClicked()
@@ -361,7 +361,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         CompleteOneChoice();
     }
 
-    protected void RefeshRerollButton()
+    protected void RefreshRerollButton()
     {
         if (rerollButton == null) return;
         bool canReroll = pendingUpgradeChoices > 0 && remainingRerolls > 0 && currentChoices.Count > 0;
@@ -397,9 +397,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
         if (!hasReroll) return false;
 
-        RefeshButtonTexts();
-        RefeshRerollButton();
-        RefeshSkipButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
+        RefreshSkipButton();
         ShowPanel();
         return true;
     }
@@ -472,7 +472,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         HidePanel();
     }
 
-    protected void RefeshSkipButton()
+    protected void RefreshSkipButton()
     {
         if (skipButton == null) return;
         skipButton.interactable = pendingUpgradeChoices > 0;
@@ -514,7 +514,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         }
     }
 
-    private void RefeshButtonTexts()
+    private void RefreshButtonTexts()
     {
         if (choiceButtons == null) return;
         for (int i = 0; i < choiceButtons.Length; i++)

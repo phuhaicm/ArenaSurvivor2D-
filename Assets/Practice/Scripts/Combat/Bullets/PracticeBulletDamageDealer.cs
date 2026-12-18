@@ -47,10 +47,15 @@ public class PracticeBulletDamageDealer : HaiMonoBehaviour, IPracticePoolable
             return;
         }
 
-        PracticeEnemyHealth enemyHealth =
-            other.GetComponentInParent<PracticeEnemyHealth>();
+        if (other.CompareTag("Player") || other.GetComponentInParent<PracticePlayerHealth>() != null)
+        {
+            return;
+        }
 
-        if (enemyHealth == null || enemyHealth.IsDead)
+        IPracticeDamageable damageable =
+            other.GetComponentInParent<IPracticeDamageable>();
+
+        if (damageable == null || damageable.IsDead)
         {
             return;
         }
@@ -64,7 +69,7 @@ public class PracticeBulletDamageDealer : HaiMonoBehaviour, IPracticePoolable
             // sẽ kích hoạt 2 lần liên tiếp sinh ra đạn ma
         }
 
-        enemyHealth.TakeDamage(damageAmount);
+        damageable.TakeDamage(damageAmount);
         PracticeObjectPoolManager.DespawnOrDestroy(gameObject);
     }
 

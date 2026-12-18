@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 public class PracticeEnemySpawner : HaiMonoBehaviour
@@ -11,7 +12,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     [Tooltip("Prefab Quái Tinh Anh (Elite) to khỏe và nổ ra mưa hạt XP. Nếu để trống sẽ tự lấy quái cuối mảng enemyTypes.")]
     [SerializeField] private PracticeEnemyHealth eliteEnemyPrefab;
     private readonly List<PracticeEnemyTypeData> availableEnemyTypes = new();
-    private int currentDifficulyLevel = 1;
+    private int currentDifficultyLevel = 1;
     [SerializeField] private Transform enemyContainer;
 
     [Header("Player & Run References")]
@@ -23,14 +24,17 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     [SerializeField] private Transform playerTarget;
 
     [Header("Spawn Timing")]
-    [SerializeField, Min(0f)] private float initalSpawnDelay = 1f;
+    [FormerlySerializedAs("initalSpawnDelay")]
+    [SerializeField, Min(0f)] private float initialSpawnDelay = 1f;
     [SerializeField, Min(0.1f)] private float spawnInterval = 2f;
 
     [Header("Spawn Limits")]
     [SerializeField, Min(1)] private int maxAliveEnemies = 10;
     [SerializeField, Min(0f)] private float spawnPadding = 1.5f;
-    [SerializeField, Min(0f)] private float miniumDistanceFromPlayer = 3f;
-    [SerializeField, Min(1)] private int maxiumSpawnAttemps = 8;
+    [FormerlySerializedAs("miniumDistanceFromPlayer")]
+    [SerializeField, Min(0f)] private float minimumDistanceFromPlayer = 3f;
+    [FormerlySerializedAs("maxiumSpawnAttemps")]
+    [SerializeField, Min(1)] private int maximumSpawnAttempts = 8;
 
     [Header("Difficulty Reference")]
     [SerializeField] private PracticeDifficultySystem difficultySystem;
@@ -67,7 +71,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
         base.Start();
         canSpawn = runDirector == null || runDirector.CurrentPhase == PracticeRunPhase.Survival;
         hasStarted = true;
-        nextSpawnTime = Time.time + initalSpawnDelay;
+        nextSpawnTime = Time.time + initialSpawnDelay;
     }
 
     private void Update()
@@ -133,7 +137,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
         LoadDifficultyEvents();
         SubscribeAllEnemyEvents();
-        SubcribePlayerEvents();
+        SubscribePlayerEvents();
         SubscribeRunDirectorEvents();
     }
 
@@ -142,19 +146,19 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
         UnLoadDifficultyEvents();
         UnsubscribeAllEnemyEvents();
         StopSpawnBatch();
-        UnSubcribePlayerEvents();
+        UnsubscribePlayerEvents();
         UnsubscribeRunDirectorEvents();
         base.OnDisable();
     }
 
-    protected void SubcribePlayerEvents()
+    protected void SubscribePlayerEvents()
     {
         if (playerHealth == null) return;
         playerHealth.Died -= HandlePlayerDied;
         playerHealth.Died += HandlePlayerDied;
     }
 
-    protected void UnSubcribePlayerEvents()
+    protected void UnsubscribePlayerEvents()
     {
         if (playerHealth == null) return;
         playerHealth.Died -= HandlePlayerDied;
@@ -223,7 +227,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
     private bool TrySelectEnemyType(out PracticeEnemyTypeData selectedEnemyType)
     {
-        BuilAvailableEnemyTypes();
+        BuildAvailableEnemyTypes();
 
         if (availableEnemyTypes.Count == 0)
         {
@@ -251,7 +255,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
         return selectedEnemyType != null;
     }
 
-    private void BuilAvailableEnemyTypes()
+    private void BuildAvailableEnemyTypes()
     {
         availableEnemyTypes.Clear();
 
@@ -263,7 +267,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
             if (enemyType == null) continue;
             if (enemyType.EnemyPrefab == null) continue;
 
-            bool isUnlock = enemyType.UnlockDifficultyLevel <= currentDifficulyLevel;
+            bool isUnlock = enemyType.UnlockDifficultyLevel <= currentDifficultyLevel;
             if (!isUnlock) continue;
 
             if (enemyType.SpawnWeight <= 0f) continue;
@@ -289,14 +293,14 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     private PracticeEnemyTypeData SelectedEnemyTypeByWeight(float totalWeight)
     {
         float randomIndex = Random.Range(0f, totalWeight);
-        float cucumlativeWeight = 0f;
+        float cumulativeWeight = 0f;
 
         for (int i = 0; i < availableEnemyTypes.Count; i++)
         {
             PracticeEnemyTypeData enemyType = availableEnemyTypes[i];
-            cucumlativeWeight += enemyType.SpawnWeight;
+            cumulativeWeight += enemyType.SpawnWeight;
 
-            if (randomIndex <= cucumlativeWeight)
+            if (randomIndex <= cumulativeWeight)
             {
                 return enemyType;
             }
@@ -355,7 +359,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
     private void HandleDifficultyChanged(PracticeDifficultyData difficultyData)
     {
-        currentDifficulyLevel = difficultyData.Level;
+        currentDifficultyLevel = difficultyData.Level;
         spawnInterval = difficultyData.SpawnInterval;
         maxAliveEnemies = difficultyData.MaxAliveEnemies;
         batchSize = difficultyData.BatchSize;
@@ -562,7 +566,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
     private bool TryGetSpawnPosition(out Vector2 spawnPosition)
     {
-        for (int attempt = 0; attempt < maxiumSpawnAttemps; attempt++)
+        for (int attempt = 0; attempt < maximumSpawnAttempts; attempt++)
         {
             Vector2 candidatePosition = GenerateSpawnPosition();
             if (IsFarEnoughFromPlayer(candidatePosition))
@@ -625,7 +629,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
         }
 
         Vector2 offset = spawnPosition - (Vector2)playerTarget.position;
-        return offset.sqrMagnitude >= (miniumDistanceFromPlayer * miniumDistanceFromPlayer);
+        return offset.sqrMagnitude >= (minimumDistanceFromPlayer * minimumDistanceFromPlayer);
     }
 
     private void ScheduleNextSpawn()

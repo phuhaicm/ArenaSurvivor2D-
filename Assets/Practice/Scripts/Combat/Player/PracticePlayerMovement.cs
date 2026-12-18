@@ -82,7 +82,7 @@ public class PracticePlayerMovement : HaiMonoBehaviour
         float allowedMinY = minY + colliderExtents.y;
         float allowedMaxY = maxY - colliderExtents.y;
 
-        if (!HasvalidMovementArea(allowedMinX, allowedMaxX, allowedMinY, allowedMaxY))
+        if (!HasValidMovementArea(allowedMinX, allowedMaxX, allowedMinY, allowedMaxY))
         {
             Debug.LogWarning("Player movement area is invalid. Please check the bounds settings.");
             return playerRigidbody.position;
@@ -94,7 +94,7 @@ public class PracticePlayerMovement : HaiMonoBehaviour
         return new Vector2(clampedX, clampedY);
     }
 
-    protected bool HasvalidMovementArea(
+    protected bool HasValidMovementArea(
         float allowedMinX,
         float allowedMaxX,
         float allowedMinY,

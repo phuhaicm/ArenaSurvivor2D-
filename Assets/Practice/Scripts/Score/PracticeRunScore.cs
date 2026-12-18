@@ -18,7 +18,7 @@ public class PracticeRunScore : HaiMonoBehaviour
 
     protected int finalScore;
     protected bool isScore;
-    private int lastRecordedSecond = -1;
+    private int lastRecordedSecond = -1;//tính điểm luôn giây 0
 
     public int FinalScore => finalScore;
     public bool IsScore => isScore;
@@ -182,7 +182,7 @@ public class PracticeRunScore : HaiMonoBehaviour
         float elapsed = survivalTimer != null ? survivalTimer.ElapsedTime : 0f;
         int kills = playerKillCounter != null ? playerKillCounter.CurrentKills : 0;
         int level = playerLevelSystem != null
-            ? Mathf.Max(1, Mathf.RoundToInt(playerLevelSystem.CurrenLevel))
+            ? Mathf.Max(1, Mathf.RoundToInt(playerLevelSystem.CurrentLevel))
             : 1;
 
         if (PracticeSaveManager.Instance != null)
@@ -193,7 +193,7 @@ public class PracticeRunScore : HaiMonoBehaviour
                 kills,
                 finalScore,
                 level
-            );
+            );//để lưu kỷ lục ra file JSON
         }
     }
 

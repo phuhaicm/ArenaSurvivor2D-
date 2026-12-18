@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine;
 
 public class PracticeSceneLoader : HaiMonoBehaviour
@@ -13,7 +14,8 @@ public class PracticeSceneLoader : HaiMonoBehaviour
     [SerializeField] protected TextMeshProUGUI progressText;
     protected static PracticeSceneLoader instance;
     [Header("Loading Setting")]
-    [SerializeField, Min(0f)] protected float miniumLoadingDuration = 1f;
+    [FormerlySerializedAs("miniumLoadingDuration")]
+    [SerializeField, Min(0f)] protected float minimumLoadingDuration = 1f;
     [Header("Fade Setting")]
     [SerializeField, Min(0f)] protected float fadeDuration = 0.35f;
     public static PracticeSceneLoader Instance => instance;
@@ -151,9 +153,9 @@ public class PracticeSceneLoader : HaiMonoBehaviour
             float elapsedLoadingTime = Time.unscaledTime - loadingStartTime;//time.unscaledTime là số giây đã trôi qua kể từ khi game bắt đầu những ko ảnh hưởng bởi time.timescale 
             float timeProgress = 1f;
 
-            if(miniumLoadingDuration > 0f)
+            if(minimumLoadingDuration > 0f)
             {
-                timeProgress = Mathf.Clamp01(elapsedLoadingTime / miniumLoadingDuration);
+                timeProgress = Mathf.Clamp01(elapsedLoadingTime / minimumLoadingDuration);
             }
 
             float displayProgress = Mathf.Min(sceneProgress, timeProgress);//ta ko muốn UI chạy nhanh hơn điều kiện còn chậm
@@ -162,9 +164,9 @@ public class PracticeSceneLoader : HaiMonoBehaviour
             RefreshLoadingUI(displayProgress);
 
             bool sceneIsReady = loadOperation.progress >= 0.9f;
-            bool miniumTimeComplete = elapsedLoadingTime >= miniumLoadingDuration;
+            bool minimumTimeComplete = elapsedLoadingTime >= minimumLoadingDuration;
 
-            if(sceneIsReady && miniumTimeComplete)
+            if(sceneIsReady && minimumTimeComplete)
             {
                 RefreshLoadingUI(1f);
                 loadOperation.allowSceneActivation = true;

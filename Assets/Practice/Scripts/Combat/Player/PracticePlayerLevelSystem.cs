@@ -13,7 +13,7 @@ public class PracticePlayerLevelSystem : HaiMonoBehaviour
     [SerializeField] protected float experienceToNextLevel;
     public event Action<float, float> ExperienceChanged;
     public event Action<float> LevelChanged; // event thông báo lên cấp    
-    public float CurrenLevel => currentLevel;
+    public float CurrentLevel => currentLevel;
     public float CurrentExperience => currentExperience;
     public float ExperienceToNextLevel => experienceToNextLevel;
 

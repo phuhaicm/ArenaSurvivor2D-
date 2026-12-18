@@ -81,9 +81,9 @@ public class PracticeXPPickup : HaiMonoBehaviour, IPracticePoolable
         if (collider == null) return;
 
         Gizmos.color = Color.yellow;
-        Vector3 magnerCenter = collider.bounds.center;
+        Vector3 magnetCenter = collider.bounds.center;
         float worldRadius = collider.bounds.extents.x;
 
-        Gizmos.DrawWireSphere(magnerCenter, worldRadius);
+        Gizmos.DrawWireSphere(magnetCenter, worldRadius);
     }
 }

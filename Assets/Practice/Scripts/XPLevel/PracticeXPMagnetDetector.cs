@@ -84,9 +84,9 @@ public class PracticeXPMagnetDetector : HaiMonoBehaviour
         if (magnetCollider == null) return;
         Gizmos.color = Color.green;
 
-        Vector3 magnerCenter = magnetCollider.bounds.center;
+        Vector3 magnetCenter = magnetCollider.bounds.center;
         float worldRadius = magnetCollider.bounds.extents.x;
 
-        Gizmos.DrawWireSphere(magnerCenter, worldRadius);
+        Gizmos.DrawWireSphere(magnetCenter, worldRadius);
     }
 }
