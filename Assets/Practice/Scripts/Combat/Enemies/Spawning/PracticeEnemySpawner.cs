@@ -40,10 +40,13 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     [SerializeField] private bool enableVerboseSpawnLogs = false;
 
     private readonly List<PracticeEnemyHealth> spawnedEnemies = new();
+    private readonly HashSet<PracticeEnemyHealth> spawnedEnemySet = new();
     private float nextSpawnTime;
 
     [SerializeField, Min(1)] private int batchSize = 1;
     [SerializeField, Min(0f)] private float delayBetweenBatchEnemies = 0.2f;
+    private WaitForSeconds cachedBatchDelay;
+    private float cachedBatchDelayDuration = -1f;
     private Coroutine spawnBatchCoroutine;
 
     public event Action EnemyDefeated;
@@ -70,7 +73,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     private void Update()
     {
         if (!canSpawn) return;
-        if (spawnBatchCoroutine != null) return;
+        if (spawnBatchCoroutine != null) return;//đợt cũ chưa xong nên chưa qua đợt mới
         if (Time.time < nextSpawnTime) return;
 
         RemoveDestroyedEnemies();
@@ -331,12 +334,23 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
             if (spawnEndBatch && delayBetweenBatchEnemies > 0f)
             {
-                yield return new WaitForSeconds(delayBetweenBatchEnemies);
+                yield return GetBatchDelayWait();
             }
         }
 
         ScheduleNextSpawn();
         spawnBatchCoroutine = null;
+    }
+
+    private WaitForSeconds GetBatchDelayWait()
+    {
+        if (cachedBatchDelay == null || !Mathf.Approximately(cachedBatchDelayDuration, delayBetweenBatchEnemies))
+        {
+            cachedBatchDelayDuration = delayBetweenBatchEnemies;
+            cachedBatchDelay = new WaitForSeconds(cachedBatchDelayDuration);
+        }
+
+        return cachedBatchDelay;
     }
 
     private void HandleDifficultyChanged(PracticeDifficultyData difficultyData)
@@ -354,13 +368,13 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
     protected void HandleEnemyDied()
     {
-        PracticeAudioManager.Instance?.PlayEnemyDeathSfx();
+        // SFX chết quái đã được phát tập trung trong PracticeEnemyHealth.Die() để tránh phát trùng 2 lần.
         EnemyDefeated?.Invoke();
     }
 
     private bool TrySpawnSingleEnemy()
     {
-        return SpawnEnemyInternal(false, out _);
+        return SpawnEnemyInternal(false, out _);//cú pháp out_ vứt bỏ trong c# không cần nhận kết quả con quái vừa sinh
     }
 
     public PracticeEnemyHealth SpawnBenchmarkEnemy()
@@ -422,13 +436,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
             );
         }
 
-        if (!spawnedEnemies.Contains(spawnedEnemy))
-        {
-            spawnedEnemies.Add(spawnedEnemy);
-        }
-
-        spawnedEnemy.Died -= HandleEnemyDied;
-        spawnedEnemy.Died += HandleEnemyDied;
+        RegisterSpawnedEnemy(spawnedEnemy);
 
         return true;
     }
@@ -543,7 +551,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     {
         if (spawnedEnemy == null) return;
 
-        if (!spawnedEnemies.Contains(spawnedEnemy))
+        if (spawnedEnemySet.Add(spawnedEnemy))
         {
             spawnedEnemies.Add(spawnedEnemy);
         }
@@ -638,7 +646,17 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
                     enemy.Died -= HandleEnemyDied;
                 }
 
-                spawnedEnemies.RemoveAt(i);
+                if (!ReferenceEquals(enemy, null))
+                {
+                    spawnedEnemySet.Remove(enemy);
+                }
+
+                int lastIndex = spawnedEnemies.Count - 1;
+                if (i < lastIndex)
+                {
+                    spawnedEnemies[i] = spawnedEnemies[lastIndex];
+                }
+                spawnedEnemies.RemoveAt(lastIndex);
             }
         }
     }
