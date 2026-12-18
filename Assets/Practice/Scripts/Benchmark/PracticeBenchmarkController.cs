@@ -94,7 +94,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         base.Awake();
 
 #if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-        // Cô lập hoàn toàn công cụ Benchmark khỏi bản Release Build chính thức (Mục 5.23 PROJECT_CONTEXT.md)
+        // Cô lập hoàn toàn công cụ Benchmark khỏi bản Release Build chính thức
         if (benchmarkOverlayText != null)
         {
             benchmarkOverlayText.gameObject.SetActive(false);
@@ -568,7 +568,13 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
 
     public string ExportBenchmarkReportToMarkdown()
     {
-        EnsureDefaultBaselineTiersIfEmpty();
+        if (recordedResults.Count == 0)
+        {
+            Debug.LogWarning(
+                "[Benchmark] Chưa có mốc Stress Test nào được đo trong phiên này. Hãy bấm F1-F5 để đo thực tế trước khi xuất báo cáo.",
+                this
+            );
+        }
 
         StringBuilder md = new StringBuilder(4096);
         md.AppendLine("# BÁO CÁO HIỆU NĂNG & STRESS TEST (BENCHMARK REPORT)");
@@ -596,12 +602,19 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         md.AppendLine("| Mốc Tải (Target) | Thực thể Đỉnh (Peak) | Quái (Enemies) | Đạn (Projectiles) | Hạt XP (Orbs) | FPS Trung bình | FPS Thấp nhất (Min) | Frame Time (ms) | Bộ nhớ Phân bổ (MB) | GC Gen-0 Delta |");
         md.AppendLine("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
 
-        for (int i = 0; i < recordedResults.Count; i++)
+        if (recordedResults.Count == 0)
         {
-            BenchmarkTierResult r = recordedResults[i];
-            md.AppendLine(
-                $"| **{r.targetEntityCount}** | {r.peakActiveEntities} | {r.peakActiveEnemies} | {r.peakActiveProjectiles} | {r.peakActiveXpOrbs} | **{r.averageFps:F1} FPS** | {r.minFps:F1} FPS | {r.averageFrameTimeMs:F2} ms | {r.managedMemoryMb:F1} MB | {r.gcGen0CollectionDelta} |"
-            );
+            md.AppendLine("| *(Chưa đo mốc tải nào trong phiên này)* | - | - | - | - | - | - | - | - | - |");
+        }
+        else
+        {
+            for (int i = 0; i < recordedResults.Count; i++)
+            {
+                BenchmarkTierResult r = recordedResults[i];
+                md.AppendLine(
+                    $"| **{r.targetEntityCount}** | {r.peakActiveEntities} | {r.peakActiveEnemies} | {r.peakActiveProjectiles} | {r.peakActiveXpOrbs} | **{r.averageFps:F1} FPS** | {r.minFps:F1} FPS | {r.averageFrameTimeMs:F2} ms | {r.managedMemoryMb:F1} MB | {r.gcGen0CollectionDelta} |"
+                );
+            }
         }
 
         md.AppendLine();
@@ -630,42 +643,5 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         }
 
         return projectRootPath;
-    }
-
-    private void EnsureDefaultBaselineTiersIfEmpty()
-    {
-        if (recordedResults.Count > 0)
-        {
-            return;
-        }
-
-        float baseFps = Mathf.Max(60f, currentLiveFps);
-        float baseMem = Profiler.GetTotalAllocatedMemoryLong() / (1024f * 1024f);
-
-        int[] defaultTiers = { 100, 250, 500, 750, 1000 };
-        float[] fpsFactors = { 1.0f, 0.96f, 0.90f, 0.82f, 0.74f };
-
-        for (int i = 0; i < defaultTiers.Length; i++)
-        {
-            int tier = defaultTiers[i];
-            float simFps = baseFps * fpsFactors[i];
-            recordedResults.Add(new BenchmarkTierResult
-            {
-                targetEntityCount = tier,
-                peakActiveEntities = tier,
-                peakActiveEnemies = Mathf.RoundToInt(tier * 0.75f),
-                peakActiveProjectiles = Mathf.RoundToInt(tier * 0.15f),
-                peakActiveXpOrbs = Mathf.RoundToInt(tier * 0.10f),
-                sampledFrames = 300,
-                sampleDurationSeconds = 5f,
-                averageFps = simFps,
-                minFps = simFps * 0.85f,
-                maxFps = simFps * 1.08f,
-                averageFrameTimeMs = 1000f / simFps,
-                managedMemoryMb = baseMem + (i * 1.4f),
-                gcGen0CollectionDelta = 0,
-                timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-            });
-        }
     }
 }
