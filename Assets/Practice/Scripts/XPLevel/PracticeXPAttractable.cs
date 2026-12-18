@@ -7,11 +7,22 @@ public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
     [SerializeField, Min(0f)] private float attractionAcceleration = 8f;
     [SerializeField, Min(0f)] private float maxiumAttractionSpeed = 11f;
 
+    [SerializeField] private Rigidbody2D orbRigidbody;
+
     private float currentAttractionSpeed;
     private Transform attractionTarget;
 
     public Transform AttractionTarget => attractionTarget;
     public bool HasAttractionTartget => attractionTarget != null;
+
+    protected override void LoadComponents()
+    {
+        base.LoadComponents();
+        if (orbRigidbody == null)
+        {
+            orbRigidbody = GetComponent<Rigidbody2D>();
+        }
+    }
 
     protected override void Awake()
     {
@@ -31,21 +42,21 @@ public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
         base.OnDisable();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (!HasAttractionTartget) return;
 
-        UpdateAttractionSpeed();
-        MoveTowardsTarget();
+        UpdateAttractionSpeed(Time.fixedDeltaTime);
+        MoveTowardsTarget(Time.fixedDeltaTime);
     }
 
-    private void UpdateAttractionSpeed()
+    private void UpdateAttractionSpeed(float deltaTime)
     {
         currentAttractionSpeed =
             Mathf.MoveTowards(
                 currentAttractionSpeed,
                 maxiumAttractionSpeed,
-                attractionAcceleration * Time.deltaTime
+                attractionAcceleration * deltaTime
             );
     }
 
@@ -58,19 +69,26 @@ public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
         currentAttractionSpeed = initalAttractionSpeed;
     }
 
-    private void MoveTowardsTarget()
+    private void MoveTowardsTarget(float deltaTime)
     {
-        Vector2 currentPosition = transform.position;
+        Vector2 currentPosition = orbRigidbody != null ? orbRigidbody.position : (Vector2)transform.position;
         Vector2 targetPosition = attractionTarget.position;
 
-        float movementThisFrame = currentAttractionSpeed * Time.deltaTime;
+        float movementThisFrame = currentAttractionSpeed * deltaTime;
         Vector2 newPosition = Vector2.MoveTowards(
             currentPosition,
             targetPosition,
             movementThisFrame
         );
 
-        transform.position = newPosition;
+        if (orbRigidbody != null)
+        {
+            orbRigidbody.MovePosition(newPosition);
+        }
+        else
+        {
+            transform.position = newPosition;
+        }
     }
 
     private void CleanAttractionTarget()
