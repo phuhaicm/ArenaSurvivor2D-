@@ -64,7 +64,7 @@ public class PracticeTargetRegistry : HaiMonoBehaviour//sử dụng biến stati
 
     public static void UnregisterTarget(PracticeEnemyHealth target)
     {
-        if (target == null)
+        if (ReferenceEquals(target, null))
         {
             return;
         }
@@ -74,16 +74,36 @@ public class PracticeTargetRegistry : HaiMonoBehaviour//sử dụng biến stati
             return;
         }
 
+        UnregisterAt(removeIndex);
+    }
+
+    public static void UnregisterAt(int removeIndex)
+    {
+        if (removeIndex < 0 || removeIndex >= activeTargets.Count)
+        {
+            return;
+        }
+
+        PracticeEnemyHealth target = activeTargets[removeIndex];
         int lastIndex = activeTargets.Count - 1;
         PracticeEnemyHealth lastTarget = activeTargets[lastIndex];
 
         // Kỹ thuật Swap-and-Pop O(1):
         // Đưa phần tử cuối danh sách lên lấp vào chỗ vừa bị xóa để không phải dịch chuyển mảng
-        activeTargets[removeIndex] = lastTarget;
-        targetIndices[lastTarget] = removeIndex;
+        if (removeIndex < lastIndex)
+        {
+            activeTargets[removeIndex] = lastTarget;
+            if (!ReferenceEquals(lastTarget, null))
+            {
+                targetIndices[lastTarget] = removeIndex;
+            }
+        }
 
         activeTargets.RemoveAt(lastIndex);
-        targetIndices.Remove(target);
+        if (!ReferenceEquals(target, null))
+        {
+            targetIndices.Remove(target);
+        }
 
         SyncDebugCount();
     }

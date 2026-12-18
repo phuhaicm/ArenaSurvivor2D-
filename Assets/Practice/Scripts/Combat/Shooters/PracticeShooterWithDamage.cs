@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PracticeShooterWithDamage : HaiMonoBehaviour
@@ -173,6 +174,9 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
         nextShootTime = Time.time + shootInterval;
     }
 
+    private readonly Dictionary<PracticeBulletMovement, PracticeBulletDamageDealer> bulletDamageDealerCache =
+        new Dictionary<PracticeBulletMovement, PracticeBulletDamageDealer>(64);
+
     private void SpawnSingleProjectile(Vector2 spawnPosition, Vector2 baseDirection)
     {
         LoadBulletContainer();
@@ -192,8 +196,15 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
 
         bullet.SetDirection(baseDirection);
 
-        PracticeBulletDamageDealer dealer =
-            bullet.GetComponent<PracticeBulletDamageDealer>();
+        if (!bulletDamageDealerCache.TryGetValue(bullet, out PracticeBulletDamageDealer dealer) ||
+            dealer == null)
+        {
+            dealer = bullet.GetComponent<PracticeBulletDamageDealer>();
+            if (dealer != null)
+            {
+                bulletDamageDealerCache[bullet] = dealer;
+            }
+        }
 
         if (dealer != null)
         {

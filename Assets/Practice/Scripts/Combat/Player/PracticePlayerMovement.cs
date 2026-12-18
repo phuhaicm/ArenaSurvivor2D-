@@ -39,12 +39,6 @@ public class PracticePlayerMovement : HaiMonoBehaviour
         }
     }
 
-    protected override void Awake()
-    {
-        base.Awake();
-        LoadComponents();
-    }
-
     private void Update()
     {
         if (!canMove) return;

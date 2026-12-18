@@ -75,8 +75,10 @@ public class PracticePlayerLevelSystem : HaiMonoBehaviour
         CheckLevelUp();
         PublishCurrentProgress();
 
+#if UNITY_EDITOR
         Debug.Log($"{name} Level: {currentLevel} | " + 
         $"XP: {currentExperience:F1}/" + $"{experienceToNextLevel:F1}", gameObject);
+#endif
     }
     protected virtual void CheckLevelUp()
     {
@@ -91,7 +93,9 @@ public class PracticePlayerLevelSystem : HaiMonoBehaviour
         currentLevel++;
         experienceToNextLevel += experienceMultiplier;
 
+#if UNITY_EDITOR
         Debug.Log($"Level Up! Current Level: " + $"{currentLevel}", gameObject);// gameOjbect là trỏ toàn bộ player còn this là chỉ riêng 1 componet thôi log này muốn thông báo cho player nên dùng gameObject
+#endif
         LevelChanged?.Invoke(currentLevel);//phát tbao player vừa lên cấp 
     }
     protected virtual void PublishCurrentProgress()

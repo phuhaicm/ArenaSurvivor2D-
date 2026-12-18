@@ -157,6 +157,8 @@ public class PracticeBestScore : HaiMonoBehaviour
             PracticeSaveManager.Instance.SetBestScore(bestScore, true);
         }
 
+#if UNITY_EDITOR
         Debug.Log($"{name}: New Best Score flushed to disk: {bestScore}", this);
+#endif
     }
 }
