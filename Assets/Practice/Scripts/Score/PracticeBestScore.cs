@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class PracticeBestScore : HaiMonoBehaviour
 {
-    private const string BestScoreKey = "PracticeBestScore";
-
     [Header("References")]
     [SerializeField] private PracticeRunScore runScore;
     [SerializeField] private PracticeGameStateController gameStateController;
@@ -142,18 +140,10 @@ public class PracticeBestScore : HaiMonoBehaviour
 
     private void LoadBestScore()
     {
-        int prefsBest = PlayerPrefs.GetInt(BestScoreKey, 0);
-        int jsonBest = PracticeSaveManager.Instance != null
+        bestScore = PracticeSaveManager.Instance != null
             ? PracticeSaveManager.Instance.GetBestScore()
             : 0;
-
-        bestScore = Mathf.Max(prefsBest, jsonBest);
         hasUnsavedBestScore = false;
-
-        if (PracticeSaveManager.Instance != null && bestScore > jsonBest)
-        {
-            PracticeSaveManager.Instance.SetBestScore(bestScore, true);
-        }
 
         BestScoreChanged?.Invoke(bestScore);
     }
@@ -161,9 +151,6 @@ public class PracticeBestScore : HaiMonoBehaviour
     private void SaveBestScoreToDisk()
     {
         hasUnsavedBestScore = false;
-
-        PlayerPrefs.SetInt(BestScoreKey, bestScore);
-        PlayerPrefs.Save();
 
         if (PracticeSaveManager.Instance != null)
         {

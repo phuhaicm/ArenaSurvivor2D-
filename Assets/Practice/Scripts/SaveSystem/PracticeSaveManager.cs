@@ -10,7 +10,12 @@ public class PracticeSaveManager : HaiMonoBehaviour
     private const string TempFileName = "practice_save_data.json.tmp";
     private const string BackupFileName = "practice_save_data.json.bak";
 
-    // Khớp chính xác với các Key PlayerPrefs cũ trong PracticeBestScore.cs và PracticeAudioSettings.cs
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private const string WebGlMainSaveKey = "PracticeSaveData_Json";
+    private const string WebGlBackupSaveKey = "PracticeSaveData_Json_Bak";
+#endif
+
+    // Khớp chính xác với các Key PlayerPrefs cũ để migrate 1 lần khi chưa có dữ liệu JSON
     private const string LegacyBestScoreKey = "PracticeBestScore";
     private const string LegacyMasterVolumeKey = "PracticeMasterVolume";
     private const string LegacyMusicVolumeKey = "PracticeMusicVolume";
@@ -82,11 +87,36 @@ public class PracticeSaveManager : HaiMonoBehaviour
 
     public void LoadSaveData()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // WebGL (itch.io): đọc từ PlayerPrefs (IndexedDB) với cơ chế dự phòng .bak tương tự Desktop
+        if (TryReadAndValidateJsonString(PlayerPrefs.GetString(WebGlMainSaveKey, string.Empty), out PracticeSaveData webMainData))
+        {
+            currentSaveData = MigrateSaveDataIfNeeded(webMainData);
+            SaveDataLoaded?.Invoke(currentSaveData);
+            return;
+        }
+
+        if (TryReadAndValidateJsonString(PlayerPrefs.GetString(WebGlBackupSaveKey, string.Empty), out PracticeSaveData webBackupData))
+        {
+            Debug.LogWarning(
+                "[PracticeSaveManager] Dữ liệu WebGL chính bị hỏng. Đã khôi phục từ bản Backup!"
+            );
+            currentSaveData = MigrateSaveDataIfNeeded(webBackupData);
+            SaveToDisk();
+            SaveDataLoaded?.Invoke(currentSaveData);
+            return;
+        }
+
+        currentSaveData = PracticeSaveData.CreateDefault();
+        MigrateFromPlayerPrefs(currentSaveData);
+        SaveToDisk();
+        SaveDataLoaded?.Invoke(currentSaveData);
+        return;
+#else
         // Tầng 1: Thử đọc file JSON chính
         if (TryReadAndValidateJsonFile(MainSaveFilePath, out PracticeSaveData mainData))
         {
             currentSaveData = MigrateSaveDataIfNeeded(mainData);
-            SyncLegacyPlayerPrefsBestScore(currentSaveData);
             SaveDataLoaded?.Invoke(currentSaveData);
             return;
         }
@@ -104,12 +134,13 @@ public class PracticeSaveManager : HaiMonoBehaviour
             return;
         }
 
-        // Tầng 3: Khởi tạo file Save mặc định và kế thừa dữ liệu PlayerPrefs cũ (BestScore 22,000 + Volume)
+        // Tầng 3: Khởi tạo file Save mặc định và migrate 1 lần từ PlayerPrefs cũ (nếu có)
         currentSaveData = PracticeSaveData.CreateDefault();
         MigrateFromPlayerPrefs(currentSaveData);
         SaveToDisk();
 
         SaveDataLoaded?.Invoke(currentSaveData);
+#endif
     }
 
     public bool SaveToDisk()
@@ -125,17 +156,30 @@ public class PracticeSaveManager : HaiMonoBehaviour
 
         try
         {
-            string folderPath = Application.persistentDataPath;
-            if (!Directory.Exists(folderPath))
-            {
-                Directory.CreateDirectory(folderPath);
-            }
-
             string json = JsonUtility.ToJson(currentSaveData, prettyPrintJson);
             if (string.IsNullOrWhiteSpace(json))
             {
                 Debug.LogError("[PracticeSaveManager] Chuỗi JSON rỗng, hủy thao tác lưu.");
                 return false;
+            }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+            string previousJson = PlayerPrefs.GetString(WebGlMainSaveKey, string.Empty);
+            if (!string.IsNullOrWhiteSpace(previousJson))
+            {
+                PlayerPrefs.SetString(WebGlBackupSaveKey, previousJson);
+            }
+
+            PlayerPrefs.SetString(WebGlMainSaveKey, json);
+            PlayerPrefs.Save();
+
+            SaveDataSaved?.Invoke(currentSaveData);
+            return true;
+#else
+            string folderPath = Application.persistentDataPath;
+            if (!Directory.Exists(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
             }
 
             // BƯỚC 1 ATOMIC SAVE: Ghi ra file tạm (.tmp) trước để nếu mất điện giữa chừng không hỏng file chính
@@ -160,10 +204,11 @@ public class PracticeSaveManager : HaiMonoBehaviour
 
             SaveDataSaved?.Invoke(currentSaveData);
             return true;
+#endif
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[PracticeSaveManager] Lỗi khi ghi file JSON: {ex.Message}");
+            Debug.LogError($"[PracticeSaveManager] Lỗi khi ghi dữ liệu JSON: {ex.Message}");
             return false;
         }
     }
@@ -249,6 +294,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         SaveToDisk();
     }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
     private bool TryReadAndValidateJsonFile(string path, out PracticeSaveData loadedData)
     {
         loadedData = null;
@@ -261,11 +307,28 @@ public class PracticeSaveManager : HaiMonoBehaviour
         try
         {
             string rawJson = File.ReadAllText(path);
-            if (string.IsNullOrWhiteSpace(rawJson))
-            {
-                return false;
-            }
+            return TryReadAndValidateJsonString(rawJson, out loadedData);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[PracticeSaveManager] File '{path}' không hợp lệ: {ex.Message}");
+            loadedData = null;
+            return false;
+        }
+    }
+#endif
 
+    private bool TryReadAndValidateJsonString(string rawJson, out PracticeSaveData loadedData)
+    {
+        loadedData = null;
+
+        if (string.IsNullOrWhiteSpace(rawJson))
+        {
+            return false;
+        }
+
+        try
+        {
             loadedData = JsonUtility.FromJson<PracticeSaveData>(rawJson);
             if (loadedData == null)
             {
@@ -277,7 +340,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[PracticeSaveManager] File '{path}' không hợp lệ: {ex.Message}");
+            Debug.LogWarning($"[PracticeSaveManager] Chuỗi JSON không hợp lệ: {ex.Message}");
             loadedData = null;
             return false;
         }

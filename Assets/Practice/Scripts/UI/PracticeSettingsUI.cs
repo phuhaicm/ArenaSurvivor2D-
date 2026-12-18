@@ -53,6 +53,7 @@ public class PracticeSettingsUI : HaiMonoBehaviour
 
     protected override void OnDisable()
     {
+        audioSettings?.FlushPendingSave();
         UnsubscribeSliderEvents();
         UnsubscribeButtonEvents();
 
@@ -322,6 +323,7 @@ public class PracticeSettingsUI : HaiMonoBehaviour
     private void HandleBackClicked()
     {
         PracticeAudioManager.Instance?.PlayButtonClickSfx();
+        audioSettings?.FlushPendingSave();
         SetSettingsPanelActive(false);
     }
 
