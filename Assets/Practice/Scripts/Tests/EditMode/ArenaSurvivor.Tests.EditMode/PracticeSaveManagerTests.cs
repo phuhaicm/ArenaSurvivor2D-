@@ -177,13 +177,14 @@ public class PracticeSaveManagerTests
         // Cố tình làm hỏng file JSON chính
         File.WriteAllText(PracticeSaveManager.MainSaveFilePath, "{ CORRUPTED_JSON_DATA !!!");
 
-        // Tắt tạm logger trong phạm vi test này để không xả cảnh báo vàng giả vào Console khi cố tình phá JSON
+        // Tắt tạm logger trong phạm vi gọi LoadSaveData() để không xả cảnh báo vàng giả vào Console khi cố tình phá JSON
         bool previousLogEnabled = Debug.unityLogger.logEnabled;
         try
         {
             Debug.unityLogger.logEnabled = false;
-            // Reload lại -> phải tự động khôi phục từ .bak và giữ nguyên BestScore = 1234
             CreateFreshManager();
+            // Trong EditMode, AddComponent không tự chạy Awake() -> gọi LoadSaveData() ngay tại đây để khôi phục từ .bak
+            saveManager.LoadSaveData();
         }
         finally
         {

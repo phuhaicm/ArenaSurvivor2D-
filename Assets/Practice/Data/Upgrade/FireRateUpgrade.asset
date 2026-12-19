@@ -18,6 +18,6 @@ MonoBehaviour:
   description: "Gi\u1EA3m th\u1EDDi gian gi\u1EEFa 2 l\u1EA7n b\u1EAFn (gi\xE2y)"
   icon: {fileID: 0}
   upgradeType: 1
-  baseValue: 0.05
+  baseValue: 0.04
   valueIncreasePerLevel: 0.01
   maxLevel: 5

@@ -20,4 +20,4 @@ MonoBehaviour:
   upgradeType: 2
   baseValue: 1
   valueIncreasePerLevel: 0
-  maxLevel: 2
+  maxLevel: 3
