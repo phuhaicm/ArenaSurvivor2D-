@@ -98,6 +98,12 @@ public class PracticeSceneAudioTrigger : HaiMonoBehaviour
         {
             TriggerBossMusicOnce();
         }
+        else if (newPhase == PracticeRunPhase.Survival && hasTriggeredBossMusic)
+        {
+            // Quay lại nhạc nền Survival ở Wave 2 sau khi hạ Mid-Boss và mở khóa cảnh báo cho Final Boss
+            hasTriggeredBossMusic = false;
+            PracticeAudioManager.Instance?.PlayGameplayMusic();
+        }
     }
 
     private void HandleBossSpawned()
@@ -113,6 +119,7 @@ public class PracticeSceneAudioTrigger : HaiMonoBehaviour
         }
 
         hasTriggeredBossMusic = true;
+        PracticeAudioManager.Instance?.PlayBossWarningSfx();
         PracticeAudioManager.Instance?.PlayBossMusic();
     }
 

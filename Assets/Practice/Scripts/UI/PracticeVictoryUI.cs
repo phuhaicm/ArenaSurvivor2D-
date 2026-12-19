@@ -248,7 +248,7 @@ public class PracticeVictoryUI : HaiMonoBehaviour
         // Đảm bảo RunScore và BestScore đã chốt điểm xong trước khi UI đọc giá trị
         if (runScore != null)
         {
-            runScore.CalcutedScore();
+            runScore.CalculateScore();
         }
 
         if (bestScore != null && runScore != null)

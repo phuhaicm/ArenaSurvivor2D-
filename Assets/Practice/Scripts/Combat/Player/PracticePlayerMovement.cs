@@ -6,7 +6,13 @@ public class PracticePlayerMovement : HaiMonoBehaviour
 {
     [Header("Movement Settings")]
     [SerializeField, Min(0f)]
-    private float moveSpeed = 5f;
+    private float moveSpeed = 5.5f;
+
+    [SerializeField, Min(1f)]
+    private float acceleration = 42f;
+
+    [SerializeField, Min(1f)]
+    private float deceleration = 36f;
 
     [Header("Bounds Settings")]
     [SerializeField] private float minX = -8f;
@@ -20,9 +26,13 @@ public class PracticePlayerMovement : HaiMonoBehaviour
 
     private bool canMove = true;
     private Vector2 movementInput;
+    private Vector2 currentVelocity;
+    private Vector2 cachedColliderExtents;
+    private bool hasCachedColliderExtents;
 
     public float MoveSpeed => moveSpeed;
     public Vector2 MovementInput => movementInput;
+    public Vector2 CurrentVelocity => currentVelocity;
 
     protected override void LoadComponents()
     {
@@ -37,6 +47,24 @@ public class PracticePlayerMovement : HaiMonoBehaviour
         {
             playerCollider = GetComponent<Collider2D>();
         }
+
+        CacheColliderExtents();
+    }
+
+    private void CacheColliderExtents()
+    {
+        if (playerCollider == null)
+        {
+            cachedColliderExtents = Vector2.zero;
+            hasCachedColliderExtents = false;
+            return;
+        }
+
+        // Dùng bán kính cố định không đổi theo góc xoay tàu để tránh rung biên khi vừa xoay vừa sát mép màn hình
+        Vector2 extents = playerCollider.bounds.extents;
+        float stableExtent = Mathf.Max(extents.x, extents.y);
+        cachedColliderExtents = new Vector2(stableExtent, stableExtent);
+        hasCachedColliderExtents = true;
     }
 
     private void Update()
@@ -64,10 +92,21 @@ public class PracticePlayerMovement : HaiMonoBehaviour
 
     private void Move()
     {
-        Vector2 displacement = movementInput * moveSpeed * Time.fixedDeltaTime;
+        Vector2 targetVelocity = movementInput * moveSpeed;
+        float accelRate = movementInput.sqrMagnitude > 0.001f ? acceleration : deceleration;
 
+        currentVelocity = Vector2.MoveTowards(
+            currentVelocity,
+            targetVelocity,
+            accelRate * Time.fixedDeltaTime
+        );
+
+        // Xóa vận tốc dư từ va chạm vật lý (Dynamic RB2D, LinearDrag = 0) để không xung đột với MovePosition gây khựng
+        playerRigidbody.velocity = Vector2.zero;
+        playerRigidbody.angularVelocity = 0f;
+
+        Vector2 displacement = currentVelocity * Time.fixedDeltaTime;
         Vector2 targetPosition = playerRigidbody.position + displacement;
-
         Vector2 clampedPosition = ClampPositionToBounds(targetPosition);
 
         playerRigidbody.MovePosition(clampedPosition);
@@ -75,7 +114,12 @@ public class PracticePlayerMovement : HaiMonoBehaviour
 
     protected Vector2 ClampPositionToBounds(Vector2 targetPosition)
     {
-        Vector2 colliderExtents = playerCollider.bounds.extents;
+        if (!hasCachedColliderExtents)
+        {
+            CacheColliderExtents();
+        }
+
+        Vector2 colliderExtents = cachedColliderExtents;
 
         float allowedMinX = minX + colliderExtents.x;
         float allowedMaxX = maxX - colliderExtents.x;
@@ -120,6 +164,11 @@ public class PracticePlayerMovement : HaiMonoBehaviour
         if (!canMove)
         {
             movementInput = Vector2.zero; // xóa input còn dư
+            currentVelocity = Vector2.zero;
+            if (playerRigidbody != null)
+            {
+                playerRigidbody.velocity = Vector2.zero;
+            }
         }
     }
 

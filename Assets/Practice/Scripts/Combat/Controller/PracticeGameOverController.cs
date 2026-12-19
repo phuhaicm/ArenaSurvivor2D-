@@ -60,9 +60,19 @@ public class PracticeGameOverController : HaiMonoBehaviour
     protected override void OnEnable()
     {
         base.OnEnable();
+        ConfigurePlatformButtons();
         SubscribePlayerEvents();
         SubscribeButtonEvents();
 
+    }
+    protected void ConfigurePlatformButtons()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (quitButton != null)
+        {
+            quitButton.gameObject.SetActive(false);
+        }
+#endif
     }
     protected void HideGameOver()
     {
@@ -133,8 +143,12 @@ public class PracticeGameOverController : HaiMonoBehaviour
     }
     protected void QuitGame()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return;
+#else
         Time.timeScale = 1f;
         Application.Quit();
+#endif
     }
     
 }

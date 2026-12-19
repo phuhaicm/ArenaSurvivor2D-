@@ -86,7 +86,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
 
         if(fadeDuration <= 0f)
         {
-            loadingCanvasGroup.alpha = 0f;
+            loadingCanvasGroup.alpha = 1f;
             yield break;
         }
         float elapsedTime = 0f;

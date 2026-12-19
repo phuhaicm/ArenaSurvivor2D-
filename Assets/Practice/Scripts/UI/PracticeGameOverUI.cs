@@ -165,6 +165,7 @@ public class PracticeGameOverUI : HaiMonoBehaviour
         LoadRunSystems();
         LoadResultTextsFromPanel();
 
+        ConfigurePlatformButtons();
         SanitizeAllButtons();
         SubscribePlayerEvents();
         SubscribeButtonEvents();
@@ -186,6 +187,16 @@ public class PracticeGameOverUI : HaiMonoBehaviour
 
         isGameOverHandled = false;
         HideGameOverPanel();
+    }
+
+    private void ConfigurePlatformButtons()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (quitButton != null)
+        {
+            quitButton.gameObject.SetActive(false);
+        }
+#endif
     }
 
     private void SanitizeAllButtons()
@@ -276,10 +287,12 @@ public class PracticeGameOverUI : HaiMonoBehaviour
 
         isGameOverHandled = true;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"{name}: Game Over started.",
             this
         );
+#endif
     }
 
     // =========================================================
@@ -382,7 +395,7 @@ public class PracticeGameOverUI : HaiMonoBehaviour
 
         if (runScore != null)
         {
-            runScore.CalcutedScore();
+            runScore.CalculateScore();
         }
 
         if (bestScore != null && runScore != null)
@@ -460,9 +473,13 @@ public class PracticeGameOverUI : HaiMonoBehaviour
 
     private void HandleQuitButtonClicked()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return;
+#else
         PracticeAudioManager.Instance?.PlayButtonClickSfx();
         Time.timeScale = 1f;
         Application.Quit();
+#endif
     }
 
     // =========================================================

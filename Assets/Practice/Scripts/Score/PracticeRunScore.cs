@@ -177,7 +177,7 @@ public class PracticeRunScore : HaiMonoBehaviour
 
     private void handleGameStateEnd(bool isVictory)
     {
-        CalcutedScore();
+        CalculateScore();
 
         float elapsed = survivalTimer != null ? survivalTimer.ElapsedTime : 0f;
         int kills = playerKillCounter != null ? playerKillCounter.CurrentKills : 0;
@@ -211,7 +211,7 @@ public class PracticeRunScore : HaiMonoBehaviour
 
     protected void HandlePlayerDied()
     {
-        CalcutedScore();
+        CalculateScore();
     }
 
     public void RecalculateLiveScore()
@@ -229,8 +229,7 @@ public class PracticeRunScore : HaiMonoBehaviour
         ScoreCalculated?.Invoke(finalScore);
     }
 
-    // Giữ nguyên tên hàm CalcutedScore() của bạn để tương thích 100%
-    public void CalcutedScore()
+    public void CalculateScore()
     {
         RecalculateLiveScore();
         isScore = true;

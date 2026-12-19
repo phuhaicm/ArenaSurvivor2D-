@@ -35,6 +35,8 @@ public abstract class HaiMonoBehaviour : MonoBehaviour
 
     protected void LogLoad(string methodName)
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"{name}: {methodName}", gameObject);
+#endif
     }
 }

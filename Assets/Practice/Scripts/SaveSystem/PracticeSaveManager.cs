@@ -221,15 +221,16 @@ public class PracticeSaveManager : HaiMonoBehaviour
     public void SetBestScore(int newBestScore, bool saveImmediately = true)
     {
         int clampedScore = Mathf.Max(0, newBestScore);
+        bool improved = clampedScore > Data.statistics.bestScore;
 
-        if (clampedScore > Data.statistics.bestScore)
+        if (improved)
         {
             Data.statistics.bestScore = clampedScore;
+        }
 
-            if (saveImmediately)
-            {
-                SaveToDisk();
-            }
+        if (saveImmediately && (improved || (clampedScore > 0 && clampedScore == Data.statistics.bestScore)))
+        {
+            SaveToDisk();
         }
     }
 

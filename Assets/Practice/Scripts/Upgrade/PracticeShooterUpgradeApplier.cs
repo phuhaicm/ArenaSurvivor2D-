@@ -21,7 +21,7 @@ public class PracticeShooterUpgradeApplier : HaiMonoBehaviour
     private PracticePlayerDamageAura damageAura;
 
     private Dictionary<PracticeUpgradeType, Func<float, bool>> upgradeEffectHandlers;
-
+//viết hàm này để tránh sử dụng switch case đối với nhiều dữ liệu
     protected override void LoadComponents()
     {
         base.LoadComponents();
@@ -166,16 +166,18 @@ public class PracticeShooterUpgradeApplier : HaiMonoBehaviour
                 this
             );
             return false;
-        }
+        }//code phòng thủ crash game
 
         bool appliedSuccessfully = handler.Invoke(value);
 
         if (appliedSuccessfully)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log(
                 $"Applied Upgrade: {upgrade.DisplayName} (Lv.{upgradeLevel}) | Value: {value}",
                 this
             );
+#endif
         }
 
         return appliedSuccessfully;
@@ -225,11 +227,13 @@ public class PracticeShooterUpgradeApplier : HaiMonoBehaviour
         int previousProjectileCount = shooter.ProjectileCount;
         shooter.AddProjectileCount(projectileBonus);
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"{name}: Projectile Count changed from {previousProjectileCount} " +
             $"to {shooter.ProjectileCount}. Bonus = {projectileBonus}.",
             this
         );
+#endif
 
         return true;
     }

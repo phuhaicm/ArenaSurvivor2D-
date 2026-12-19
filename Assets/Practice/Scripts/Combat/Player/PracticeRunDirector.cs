@@ -22,7 +22,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
     [Header("Multi-Wave & Flow Settings (5-Minute Standard Pacing)")]
     [Tooltip("Bật chế độ Multi-Wave: Sinh tồn Wave 1 -> Mid-Boss (1 cây máu) -> Sinh tồn Wave 2 -> Final Boss (Đa cây máu).")]
     [SerializeField]
-    private bool enableMultiWave = true;
+    private bool enableMultiWave = true;//nếu để false thì game sẽ cộng dồn thời gian thành 1 đợi dài tới boss
 
     [Tooltip("Thời gian sinh tồn của Wave 1 (giây) trước khi Mid-Boss xuất hiện (Chuẩn: 120s).")]
     [SerializeField, Min(10f)]
@@ -49,7 +49,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
     private bool enableDynamicWaveEvents = true;
 
     [SerializeField, Range(6, 36)]
-    private int wave1AmbushCount = 14;
+    private int wave1AmbushCount = 14;//số lượng quái vây quanh
 
     [SerializeField, Range(8, 48)]
     private int wave2AmbushCount = 22;
@@ -66,7 +66,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
     public int CurrentWaveIndex => currentWaveIndex;
 
     private int currentWaveIndex = 1;
-    private float currentWaveStartTime = 0f;
+    private float currentWaveStartTime = 0f;//lưu mốc giấy bất đầu của wave hiện tại trên đồng hồ
     private bool waveBossTriggered;
     private bool victoryRequested;
     private bool victoryPending;
@@ -145,11 +145,13 @@ public class PracticeRunDirector : HaiMonoBehaviour
     protected override void Start()
     {
         base.Start();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"{name}: Run Director started. MultiWave = {enableMultiWave}, " +
             $"Wave 1 = {wave1SurvivalDuration}s, Wave 2 = {wave2SurvivalDuration}s.",
             this
         );
+#endif
     }
 
     private void Update()
@@ -268,7 +270,9 @@ public class PracticeRunDirector : HaiMonoBehaviour
         {
             waveElite1Spawned = true;
             enemySpawner.SpawnEliteEnemy();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"<color=#FF9100><b>[Wave {currentWaveIndex} Event]</b></color> ELITE ENEMY XUẤT HIỆN!", this);
+#endif
         }
 
         // Mốc 60% thời gian của Wave: Kích hoạt Vòng Vây 360 Độ (Ambush Ring Swarm)
@@ -277,10 +281,12 @@ public class PracticeRunDirector : HaiMonoBehaviour
             waveAmbushTriggered = true;
             int ambushCount = currentWaveIndex == 1 ? wave1AmbushCount : wave2AmbushCount;
             int spawned = enemySpawner.SpawnAmbushRing(ambushCount, ambushRingRadius);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log(
                 $"<color=#FF1744><b>[Wave {currentWaveIndex} Event]</b></color> AMBUSH SWARM! {spawned} quái bao vây Player!",
                 this
             );
+#endif
         }
 
         // Mốc 80% thời gian của Wave: Triệu hồi Quái Tinh Anh (Elite) thứ hai để người chơi gom mưa XP trước khi gặp Boss
@@ -293,7 +299,9 @@ public class PracticeRunDirector : HaiMonoBehaviour
                 // Ở Wave 2 sinh liền 2 con Elite cùng lúc để tăng độ kịch tính
                 enemySpawner.SpawnEliteEnemy();
             }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"<color=#FF9100><b>[Wave {currentWaveIndex} Event]</b></color> ELITE REINFORCEMENT XUẤT HIỆN!", this);
+#endif
         }
     }
 
@@ -421,11 +429,13 @@ public class PracticeRunDirector : HaiMonoBehaviour
         SetRunPhase(PracticeRunPhase.Survival);
         WaveChanged?.Invoke(currentWaveIndex);
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"<color=#4CAF50><b>[Run Director]</b></color> MID-BOSS HẠ GỤC! " +
             $"Bước vào WAVE 2: Sinh tồn {wave2SurvivalDuration}s trước Final Boss!",
             this
         );
+#endif
     }
 
     protected void RequestVictory()

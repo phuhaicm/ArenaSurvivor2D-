@@ -168,7 +168,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         foreach (PracticeUpgradeDefinition upgrade in upgradePool)
         {
             if (upgrade == null) continue;
-            if (HasReachedMaxiumLevel(upgrade)) continue;
+            if (HasReachedMaximumLevel(upgrade)) continue;
             availableChoice.Add(upgrade);
         }
     }
@@ -183,7 +183,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         return 0;
     }
 
-    protected bool HasReachedMaxiumLevel(PracticeUpgradeDefinition upgrade)
+    protected bool HasReachedMaximumLevel(PracticeUpgradeDefinition upgrade)
     {
         if (upgrade == null) return true;
         int currentLevel = GetUpgradeLevel(upgrade);
@@ -357,7 +357,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         PracticeAudioManager.Instance?.PlayButtonClickSfx();
 
         if (pendingUpgradeChoices <= 0) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"{name}: upgrade choice skipped.", this);
+#endif
         CompleteOneChoice();
     }
 
@@ -387,7 +389,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         pendingUpgradeChoices = 0;
         HidePanel();
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"{name}: Không còn upgrade hợp lệ", this);
+#endif
     }
 
     protected bool PrepareNextChoices()
@@ -421,8 +425,6 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
     private void ApplyChoice(int choiceIndex)
     {
-        PracticeAudioManager.Instance?.PlayButtonClickSfx();
-
         if (!CanChooseUpgrade())
         {
             Debug.LogWarning($"{name}: Cannot choose upgrade.", this);
@@ -434,6 +436,8 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
             Debug.LogWarning($"{name}: Upgrade choice index {choiceIndex} không hợp lệ", this);
             return;
         }
+
+        PracticeAudioManager.Instance?.PlayUpgradePickSfx();
 
         PracticeUpgradeDefinition selectedUpgrade = currentChoices[choiceIndex];//currentChoices là đang hiện 3 upgrade ngẫu nhiên rồi nếu để upgradepool thì sẽ bị kiểu ko còn random nữa mà chọn từ trên xuống
         int currentUpgradeLevel = GetUpgradeLevel(selectedUpgrade);

@@ -45,6 +45,7 @@ public class PracticeMainMenuUI : HaiMonoBehaviour
         base.OnEnable();
 
         LoadSceneLoader();
+        ConfigurePlatformButtons();
         SanitizeAllButtons();
         SubscribeButtonEvents();
     }
@@ -61,6 +62,16 @@ public class PracticeMainMenuUI : HaiMonoBehaviour
         base.Start();
 
         Time.timeScale = 1f;
+    }
+
+    private void ConfigurePlatformButtons()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (quitButton != null)
+        {
+            quitButton.gameObject.SetActive(false);
+        }
+#endif
     }
 
     private void SanitizeAllButtons()
@@ -180,8 +191,12 @@ public class PracticeMainMenuUI : HaiMonoBehaviour
 
     private void HandleQuitClicked()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return;
+#else
         PracticeAudioManager.Instance?.PlayButtonClickSfx();
         Time.timeScale = 1f;
         Application.Quit();
+#endif
     }
 }
