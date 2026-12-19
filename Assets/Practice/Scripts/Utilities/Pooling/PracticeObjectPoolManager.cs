@@ -30,6 +30,9 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
     private readonly Dictionary<GameObject, Transform> defaultContainers =
         new Dictionary<GameObject, Transform>();
 
+    private readonly Dictionary<GameObject, PracticePooledObject> pooledObjectLookup =
+        new Dictionary<GameObject, PracticePooledObject>(256);
+
     protected override void Awake()
     {
         if (Instance != null && Instance != this)
@@ -51,6 +54,7 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
 
     private void OnDestroy()
     {
+        pooledObjectLookup.Clear();
         if (Instance == this)
         {
             Instance = null;
@@ -118,6 +122,23 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
         Transform parentContainer = null
     )
     {
+        PracticePooledObject pooledInstance = SpawnPooledObject(
+            prefab,
+            position,
+            rotation,
+            parentContainer
+        );
+
+        return pooledInstance != null ? pooledInstance.gameObject : null;
+    }
+
+    private PracticePooledObject SpawnPooledObject(
+        GameObject prefab,
+        Vector3 position,
+        Quaternion rotation,
+        Transform parentContainer
+    )
+    {
         if (prefab == null)
         {
             return null;
@@ -148,7 +169,7 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
         pooledInstance.gameObject.SetActive(true);
         pooledInstance.NotifyTakenFromPool();
 
-        return pooledInstance.gameObject;
+        return pooledInstance;
     }
 
     public T Spawn<T>(
@@ -163,14 +184,14 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
             return null;
         }
 
-        GameObject spawnedObj = SpawnGameObject(
+        PracticePooledObject pooledInstance = SpawnPooledObject(
             prefabComponent.gameObject,
             position,
             rotation,
             parentContainer
         );
 
-        return spawnedObj != null ? spawnedObj.GetComponent<T>() : null;
+        return pooledInstance != null ? pooledInstance.GetCachedComponent<T>() : null;
     }
 
     public void Despawn(GameObject instanceObject)
@@ -180,8 +201,15 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
             return;
         }
 
-        PracticePooledObject pooledObject =
-            instanceObject.GetComponent<PracticePooledObject>();
+        if (!pooledObjectLookup.TryGetValue(instanceObject, out PracticePooledObject pooledObject) ||
+            pooledObject == null)
+        {
+            pooledObject = instanceObject.GetComponent<PracticePooledObject>();
+            if (pooledObject != null)
+            {
+                pooledObjectLookup[instanceObject] = pooledObject;
+            }
+        }
 
         if (pooledObject == null || pooledObject.OriginPrefab == null)
         {
@@ -346,6 +374,7 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
         }
 
         pooledComp.SetupPoolIdentity(prefab, this);
+        pooledObjectLookup[newObj] = pooledComp;
         return pooledComp;
     }
 }

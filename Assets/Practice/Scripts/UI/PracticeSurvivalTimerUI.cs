@@ -101,7 +101,8 @@ public class PracticeSurvivalTimerUI : HaiMonoBehaviour
     {
         if (timerText == null) return;
 
-        int currentSecond = Mathf.Max(0, Mathf.FloorToInt(elapsedTime));
+        int currentSecond = Mathf.Max(0, Mathf.FloorToInt(elapsedTime));//lấy phần nguyên của số giây hiện tại
+        
 
         // Guard Clause Zero-GC: Nếu vẫn đang trong cùng 1 giây thì thoát ngay (0 B cấp phát chuỗi, 0 rebuild TMP Mesh)
         if (currentSecond == lastDisplayedSecond)

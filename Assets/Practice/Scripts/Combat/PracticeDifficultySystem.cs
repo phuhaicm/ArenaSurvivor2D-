@@ -102,12 +102,14 @@ public class PracticeDifficultySystem : HaiMonoBehaviour
         PracticeDifficultyData difficultyData = CreateCurrentDifficultyData();
 
         DifficultyChanged?.Invoke(difficultyData);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"Difficulty Level: {difficultyData.Level} | " +
             $"Spawn Interval: {difficultyData.SpawnInterval:F2} | " +
             $"Max Alive: {difficultyData.MaxAliveEnemies} | " +
             $"Batch Size: {difficultyData.BatchSize}"
         );
+#endif
     }
 
     public void ApplyCustomBenchmarkDifficulty(

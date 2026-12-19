@@ -121,7 +121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8afdec420a35eb042acb4cfd26519825, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 60
+  maxHealth: 40
   currentHealth: 0
   isBossTarget: 0
   enemyCollider: {fileID: -7406250859734991194}
@@ -142,6 +142,8 @@ MonoBehaviour:
   xpOrbPrefab: {fileID: 1760206178346980923, guid: 41f49617cdfe55b4d9dd18725b1573cf,
     type: 3}
   xpOrbContainer: {fileID: 0}
+  dropCount: 1
+  burstScatterRadius: 1.15
 --- !u!50 &6684418186157247156
 Rigidbody2D:
   serializedVersion: 4
@@ -248,6 +250,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyHealth: {fileID: 6169112465887158619}
   flashFeedback: {fileID: 1094219121685593531}
+  showFloatingDamageText: 1
+  showHitExplosionVFX: 1
   damageTextPrefab: {fileID: 1781613061235985134, guid: b7ee3b9d8d8e3bf4fac86f7139e0426a,
     type: 3}
   damageTextContainer: {fileID: 0}

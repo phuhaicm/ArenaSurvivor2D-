@@ -58,5 +58,5 @@ public class PracticeAudioLibrary : ScriptableObject
     public AudioClip UpgradePickSfx => upgradePickSfx != null ? upgradePickSfx : levelUpSfx;
     public AudioClip BossWarningSfx => bossWarningSfx;
     public AudioClip GameOverSfx => gameOverSfx;
-    public AudioClip VictorySfx => victorySfx != null ? victorySfx : levelUpSfx;
+    public AudioClip VictorySfx => victorySfx != null ? victorySfx : LevelUpSfx;
 }

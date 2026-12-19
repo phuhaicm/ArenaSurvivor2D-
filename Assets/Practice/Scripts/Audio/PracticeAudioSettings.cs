@@ -4,23 +4,9 @@ using UnityEngine.Audio;
 
 public class PracticeAudioSettings : HaiMonoBehaviour
 {
-    private const string MasterVolumeKey =
-        "PracticeMasterVolume";
-
-    private const string MusicVolumeKey =
-        "PracticeMusicVolume";
-
-    private const string SfxVolumeKey =
-        "PracticeSfxVolume";
-
-    private const string MasterVolumeParameter =
-        "MasterVolume";
-
-    private const string MusicVolumeParameter =
-        "MusicVolume";
-
-    private const string SfxVolumeParameter =
-        "SfxVolume";
+    private const string MasterVolumeParameter = "MasterVolume";
+    private const string MusicVolumeParameter = "MusicVolume";
+    private const string SfxVolumeParameter = "SfxVolume";
 
     private const float MinimumLinearVolume = 0.0001f;
 
@@ -41,6 +27,7 @@ public class PracticeAudioSettings : HaiMonoBehaviour
     private float masterVolume;
     private float musicVolume;
     private float sfxVolume;
+    private bool hasUnsavedChanges;
 
     public event Action<float> MasterVolumeChanged;
     public event Action<float> MusicVolumeChanged;
@@ -59,71 +46,77 @@ public class PracticeAudioSettings : HaiMonoBehaviour
         NotifyAllVolumeChanged();
     }
 
+    protected override void OnDisable()
+    {
+        FlushPendingSave();
+        base.OnDisable();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+        {
+            FlushPendingSave();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        FlushPendingSave();
+    }
+
     // =========================================================
     // PUBLIC SETTERS
     // =========================================================
 
     public void SetMasterVolume(float newVolume)
     {
-        masterVolume =
-            Mathf.Clamp01(newVolume);
+        masterVolume = Mathf.Clamp01(newVolume);
+        hasUnsavedChanges = true;
 
-        ApplyVolume(
-            MasterVolumeParameter,
-            masterVolume
-        );
-
-        PlayerPrefs.SetFloat(
-            MasterVolumeKey,
-            masterVolume
-        );
-
-        PlayerPrefs.Save();
-
-        MasterVolumeChanged?.
-            Invoke(masterVolume);
+        ApplyVolume(MasterVolumeParameter, masterVolume);
+        MasterVolumeChanged?.Invoke(masterVolume);
     }
 
     public void SetMusicVolume(float newVolume)
     {
-        musicVolume =
-            Mathf.Clamp01(newVolume);
+        musicVolume = Mathf.Clamp01(newVolume);
+        hasUnsavedChanges = true;
 
-        ApplyVolume(
-            MusicVolumeParameter,
-            musicVolume
-        );
-
-        PlayerPrefs.SetFloat(
-            MusicVolumeKey,
-            musicVolume
-        );
-
-        PlayerPrefs.Save();
-
-        MusicVolumeChanged?.
-            Invoke(musicVolume);
+        ApplyVolume(MusicVolumeParameter, musicVolume);
+        MusicVolumeChanged?.Invoke(musicVolume);
     }
 
     public void SetSfxVolume(float newVolume)
     {
-        sfxVolume =
-            Mathf.Clamp01(newVolume);
+        sfxVolume = Mathf.Clamp01(newVolume);
+        hasUnsavedChanges = true;
 
-        ApplyVolume(
-            SfxVolumeParameter,
-            sfxVolume
-        );
+        ApplyVolume(SfxVolumeParameter, sfxVolume);
+        SfxVolumeChanged?.Invoke(sfxVolume);
+    }
 
-        PlayerPrefs.SetFloat(
-            SfxVolumeKey,
-            sfxVolume
-        );
+    /// <summary>
+    /// Ghi âm lượng xuống PracticeSaveManager 1 lần khi người chơi đóng bảng Settings hoặc thoát ứng dụng,
+    /// tránh Disk I/O mỗi frame lúc kéo slider.
+    /// </summary>
+    public void FlushPendingSave()
+    {
+        if (!hasUnsavedChanges)
+        {
+            return;
+        }
 
-        PlayerPrefs.Save();
+        hasUnsavedChanges = false;
 
-        SfxVolumeChanged?.
-            Invoke(sfxVolume);
+        if (PracticeSaveManager.Instance != null)
+        {
+            PracticeSaveManager.Instance.SaveVolumeSettings(
+                masterVolume,
+                musicVolume,
+                sfxVolume
+            );
+        }
     }
 
     // =========================================================
@@ -132,32 +125,24 @@ public class PracticeAudioSettings : HaiMonoBehaviour
 
     private void LoadSettings()
     {
-        masterVolume =
-            PlayerPrefs.GetFloat(
-                MasterVolumeKey,
-                defaultMasterVolume
-            );
+        if (PracticeSaveManager.Instance != null)
+        {
+            PracticeSettingsSaveData savedSettings = PracticeSaveManager.Instance.Data.settings;
+            masterVolume = savedSettings.masterVolume;
+            musicVolume = savedSettings.musicVolume;
+            sfxVolume = savedSettings.sfxVolume;
+        }
+        else
+        {
+            masterVolume = defaultMasterVolume;
+            musicVolume = defaultMusicVolume;
+            sfxVolume = defaultSfxVolume;
+        }
 
-        musicVolume =
-            PlayerPrefs.GetFloat(
-                MusicVolumeKey,
-                defaultMusicVolume
-            );
-
-        sfxVolume =
-            PlayerPrefs.GetFloat(
-                SfxVolumeKey,
-                defaultSfxVolume
-            );
-
-        masterVolume =
-            Mathf.Clamp01(masterVolume);
-
-        musicVolume =
-            Mathf.Clamp01(musicVolume);
-
-        sfxVolume =
-            Mathf.Clamp01(sfxVolume);
+        masterVolume = Mathf.Clamp01(masterVolume);
+        musicVolume = Mathf.Clamp01(musicVolume);
+        sfxVolume = Mathf.Clamp01(sfxVolume);
+        hasUnsavedChanges = false;
     }
 
     private void ApplyAllVolumes()
@@ -253,30 +238,13 @@ public class PracticeAudioSettings : HaiMonoBehaviour
     [ContextMenu("Reset Audio Settings")]
     private void ResetAudioSettings()
     {
-        PlayerPrefs.DeleteKey(
-            MasterVolumeKey
-        );
-
-        PlayerPrefs.DeleteKey(
-            MusicVolumeKey
-        );
-
-        PlayerPrefs.DeleteKey(
-            SfxVolumeKey
-        );
-
-        PlayerPrefs.Save();
-
-        masterVolume =
-            defaultMasterVolume;
-
-        musicVolume =
-            defaultMusicVolume;
-
-        sfxVolume =
-            defaultSfxVolume;
+        masterVolume = defaultMasterVolume;
+        musicVolume = defaultMusicVolume;
+        sfxVolume = defaultSfxVolume;
+        hasUnsavedChanges = true;
 
         ApplyAllVolumes();
+        FlushPendingSave();
         NotifyAllVolumeChanged();
     }
 }

@@ -3832,12 +3832,12 @@ MonoBehaviour:
   runDirector: {fileID: 554073481}
   mainCamera: {fileID: 1910895553}
   playerTarget: {fileID: 1585446911}
-  initalSpawnDelay: 1
+  initialSpawnDelay: 1
   spawnInterval: 1.6
   maxAliveEnemies: 6
   spawnPadding: 1.5
-  miniumDistanceFromPlayer: 3
-  maxiumSpawnAttemps: 8
+  minimumDistanceFromPlayer: 3
+  maximumSpawnAttempts: 8
   difficultySystem: {fileID: 1854325547}
   spawnPointGizmoRadius: 0.2
   enableVerboseSpawnLogs: 0
@@ -4085,14 +4085,14 @@ MonoBehaviour:
   bossController: {fileID: 865544101}
   killCounter: {fileID: 0}
   enableMultiWave: 1
-  wave1SurvivalDuration: 120
+  wave1SurvivalDuration: 75
   midBossHealthMultiplier: 0.5
-  wave2SurvivalDuration: 150
+  wave2SurvivalDuration: 90
   finalBossHealthMultiplier: 1
   finalBossMaxPhaseIndex: 2
   enableDynamicWaveEvents: 1
-  wave1AmbushCount: 14
-  wave2AmbushCount: 22
+  wave1AmbushCount: 12
+  wave2AmbushCount: 18
   ambushRingRadius: 7.5
 --- !u!1 &571448162
 GameObject:
@@ -7664,7 +7664,6 @@ GameObject:
   - component: {fileID: 1142143044}
   - component: {fileID: 1142143043}
   - component: {fileID: 1142143048}
-  - component: {fileID: 1142143049}
   - component: {fileID: 1142143050}
   - component: {fileID: 1142143051}
   - component: {fileID: 1142143052}
@@ -7836,25 +7835,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startingLevel: 1
-  startingExperienceRequired: 10
+  startingExperienceRequired: 6
   experienceMultiplier: 5
   playerExperience: {fileID: 1142143045}
   currentExperience: 0
   currentLevel: 1
   experienceToNextLevel: 0
---- !u!114 &1142143049
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1142143041}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ff68dd5608822440997a8c1bccf8a09, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  levelSystem: {fileID: 1142143048}
 --- !u!114 &1142143050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7867,7 +7853,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5515735dfb4ee6d4eab4278378e03190, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 5
+  moveSpeed: 5.5
+  acceleration: 42
+  deceleration: 36
   minX: -8
   maxX: 8
   minY: -4
@@ -7886,9 +7874,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b03c01671a433d49bacd8a7162cd375, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 10000
+  maxHealth: 100
   currentHealth: 0
-  invulnerabilityDuration: 0.5
+  invulnerabilityDuration: 0.65
 --- !u!114 &1142143052
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7921,8 +7909,8 @@ MonoBehaviour:
     type: 3}
   firePoint: {fileID: 1142143047}
   bulletContainer: {fileID: 0}
-  shootInterval: 0.5
-  bulletDamage: 10
+  shootInterval: 0.42
+  bulletDamage: 15
   projectileCount: 1
   projectileSpreadAngle: 12
   autoRotateShip: 1
@@ -8733,9 +8721,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isAuraActive: 1
-  auraDamage: 8
-  auraRadius: 2.4
-  damageTickInterval: 0.45
+  auraDamage: 6
+  auraRadius: 2
+  damageTickInterval: 0.5
   ringLineRenderer: {fileID: 1353769579}
   circleSegments: 48
   ringLineWidth: 0.12
@@ -10811,7 +10799,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c0718ebeddf1df4985740c515dd9115, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  difficultyInterval: 25
+  difficultyInterval: 18
   initialSpawnInterval: 1.6
   spawnIntervalReduction: 0.15
   minimunSpawnInterval: 0.35
@@ -12742,6 +12730,7 @@ GameObject:
   - component: {fileID: 5405440843616337117}
   - component: {fileID: 3592349816728918505}
   - component: {fileID: 7281920384756182934}
+  - component: {fileID: 7281920384756182935}
   m_Layer: 0
   m_Name: PracticeAudioRoot
   m_TagString: Untagged
@@ -13604,6 +13593,40 @@ MonoBehaviour:
   gameStateController: {fileID: 0}
   runDirector: {fileID: 0}
   finalBossController: {fileID: 0}
+--- !u!114 &7281920384756182935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2292520232800776171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11ddf0440bd7346438c475a827a6ecc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  persistAcrossScenes: 1
+  prettyPrintJson: 1
+  currentSaveData:
+    saveVersion: 1
+    lastWriteTimestamp: 0
+    currency: 0
+    unlockedContentIds: []
+    permanentUpgrades: []
+    statistics:
+      totalRuns: 0
+      wins: 0
+      deaths: 0
+      bestSurvivalTime: 0
+      bestScore: 0
+      totalKills: 0
+      bossKills: 0
+      highestLevel: 1
+      totalPlayTime: 0
+    settings:
+      masterVolume: 1
+      musicVolume: 0.8
+      sfxVolume: 1
 --- !u!1 &7324156061805615202
 GameObject:
   m_ObjectHideFlags: 0
@@ -13692,7 +13715,7 @@ MonoBehaviour:
   loadingCanvasGroup: {fileID: 1852873824262389104}
   progressSlider: {fileID: 8736655844619914586}
   progressText: {fileID: 5967409946987477148}
-  miniumLoadingDuration: 1
+  minimumLoadingDuration: 1
   fadeDuration: 0.35
 --- !u!4 &8014239011722076955
 Transform:

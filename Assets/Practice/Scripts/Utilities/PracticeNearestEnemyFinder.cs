@@ -71,7 +71,7 @@ public static class PracticeNearestEnemyFinder
 
             if (enemy == null || enemy.IsDead || !enemy.gameObject.activeInHierarchy)
             {
-                PracticeTargetRegistry.UnregisterTarget(enemy);
+                PracticeTargetRegistry.UnregisterAt(i);
                 continue;
             }
 

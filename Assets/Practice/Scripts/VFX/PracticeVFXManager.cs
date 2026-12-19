@@ -22,6 +22,7 @@ public class PracticeVFXManager : HaiMonoBehaviour
 
     private float lastHitVfxTime;
     private float lastDeathVfxTime;
+    private Material runtimeBurstMaterial;
     private static Sprite cachedParticleSprite;
 
     protected override void LoadComponents()
@@ -47,6 +48,12 @@ public class PracticeVFXManager : HaiMonoBehaviour
 
     private void OnDestroy()
     {
+        if (runtimeBurstMaterial != null)
+        {
+            Destroy(runtimeBurstMaterial);
+            runtimeBurstMaterial = null;
+        }
+
         if (Instance == this)
         {
             Instance = null;
@@ -245,9 +252,9 @@ public class PracticeVFXManager : HaiMonoBehaviour
             Shader spriteShader = Shader.Find("Sprites/Default");
             if (spriteShader != null)
             {
-                Material mat = new Material(spriteShader);
-                mat.mainTexture = GetOrCreateSoftQuadTexture();
-                psRenderer.sharedMaterial = mat;
+                runtimeBurstMaterial = new Material(spriteShader);
+                runtimeBurstMaterial.mainTexture = GetOrCreateSoftQuadTexture();
+                psRenderer.sharedMaterial = runtimeBurstMaterial;
             }
             psRenderer.sortingLayerName = "VFX";
             psRenderer.sortingOrder = 20;

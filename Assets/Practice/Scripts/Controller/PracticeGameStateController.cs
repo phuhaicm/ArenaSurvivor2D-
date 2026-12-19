@@ -35,7 +35,9 @@ public class PracticeGameStateController : HaiMonoBehaviour
         PracticeGameStates previousState = currentState;
         currentState = nextState;
         ApplyTimeScale(currentState);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"{name}: Game state change from " + $"{previousState} to {currentState}.", this);
+#endif
 
         StateChanged?.Invoke(currentState);
         return true;

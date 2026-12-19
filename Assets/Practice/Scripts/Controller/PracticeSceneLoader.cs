@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine;
 
 public class PracticeSceneLoader : HaiMonoBehaviour
@@ -11,9 +12,10 @@ public class PracticeSceneLoader : HaiMonoBehaviour
     [SerializeField] protected CanvasGroup loadingCanvasGroup;
     [SerializeField] protected Slider progressSlider;
     [SerializeField] protected TextMeshProUGUI progressText;
-    [SerializeField] protected static PracticeSceneLoader instance;
+    protected static PracticeSceneLoader instance;
     [Header("Loading Setting")]
-    [SerializeField, Min(0f)] protected float miniumLoadingDuration = 1f;
+    [FormerlySerializedAs("miniumLoadingDuration")]
+    [SerializeField, Min(0f)] protected float minimumLoadingDuration = 1f;
     [Header("Fade Setting")]
     [SerializeField, Min(0f)] protected float fadeDuration = 0.35f;
     public static PracticeSceneLoader Instance => instance;
@@ -31,6 +33,14 @@ public class PracticeSceneLoader : HaiMonoBehaviour
         instance = this;// vì khi instance null thì nó chọn hiện tại nên là this và kể từ đó destroy những object sau
 
         DontDestroyOnLoad(gameObject);
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
+        }
     }
     protected override void Start()
     {
@@ -99,7 +109,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
 
         if(fadeDuration <= 0f)
         {
-            loadingCanvasGroup.alpha = 1f;
+            loadingCanvasGroup.alpha = 0f;
             yield break;
         }
         float elapsedTime = 0f;
@@ -129,9 +139,8 @@ public class PracticeSceneLoader : HaiMonoBehaviour
         if(loadOperation == null)
         {
             Debug.LogError($"{name}: Cannot load scene {sceneName}", this);
-            
-            isLoading = false;
-            SetLoadingPanelActive(false);
+
+            CompleteLoading();
             yield break;
         }
 
@@ -144,9 +153,9 @@ public class PracticeSceneLoader : HaiMonoBehaviour
             float elapsedLoadingTime = Time.unscaledTime - loadingStartTime;//time.unscaledTime là số giây đã trôi qua kể từ khi game bắt đầu những ko ảnh hưởng bởi time.timescale 
             float timeProgress = 1f;
 
-            if(miniumLoadingDuration > 0f)
+            if(minimumLoadingDuration > 0f)
             {
-                timeProgress = Mathf.Clamp01(elapsedLoadingTime / miniumLoadingDuration);
+                timeProgress = Mathf.Clamp01(elapsedLoadingTime / minimumLoadingDuration);
             }
 
             float displayProgress = Mathf.Min(sceneProgress, timeProgress);//ta ko muốn UI chạy nhanh hơn điều kiện còn chậm
@@ -155,9 +164,9 @@ public class PracticeSceneLoader : HaiMonoBehaviour
             RefreshLoadingUI(displayProgress);
 
             bool sceneIsReady = loadOperation.progress >= 0.9f;
-            bool miniumTimeComplete = elapsedLoadingTime >= miniumLoadingDuration;
+            bool minimumTimeComplete = elapsedLoadingTime >= minimumLoadingDuration;
 
-            if(sceneIsReady && miniumTimeComplete)
+            if(sceneIsReady && minimumTimeComplete)
             {
                 RefreshLoadingUI(1f);
                 loadOperation.allowSceneActivation = true;
@@ -181,7 +190,6 @@ public class PracticeSceneLoader : HaiMonoBehaviour
     }
     protected void RefreshLoadingUI(float progress)
     {
-        //if(progress == null) return;
         float validProgress = Mathf.Clamp01(progress);
 
         if(progressSlider != null)

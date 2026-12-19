@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PracticeShooterWithDamage : HaiMonoBehaviour
@@ -89,19 +90,25 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
         }
     }
 
+    private PracticeEnemyHealth currentAimTarget;
+
     private void Update()
     {
-        PracticeEnemyHealth target = FindTarget();
-
-        if (autoRotateShip)
-        {
-            UpdateShipRotation(target);
-        }
+        currentAimTarget = FindTarget();
 
         if (!CanShoot()) return;
-        if (target == null) return;
+        if (currentAimTarget == null) return;
 
-        ShootAt(target);
+        ShootAt(currentAimTarget);
+    }
+
+    private void LateUpdate()
+    {
+        // Xoay tàu trong LateUpdate sau khi Rigidbody2D.Interpolate đã cập nhật vị trí để tránh giật khựng khung hình
+        if (autoRotateShip)
+        {
+            UpdateShipRotation(currentAimTarget);
+        }
     }
 
     private void UpdateShipRotation(PracticeEnemyHealth target)
@@ -113,7 +120,11 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
         {
             aimDirection = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;
         }
-        // Ưu tiên 2: Khi không có quái, hướng mũi tàu theo hướng đang lái (WASD)
+        // Ưu tiên 2: Khi không có quái, hướng mũi tàu theo hướng đang lái (WASD / vận tốc hiện tại)
+        else if (playerMovement != null && playerMovement.CurrentVelocity.sqrMagnitude > 0.01f)
+        {
+            aimDirection = playerMovement.CurrentVelocity.normalized;
+        }
         else if (playerMovement != null && playerMovement.MovementInput.sqrMagnitude > 0.01f)
         {
             aimDirection = playerMovement.MovementInput.normalized;
@@ -173,6 +184,9 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
         nextShootTime = Time.time + shootInterval;
     }
 
+    private readonly Dictionary<PracticeBulletMovement, PracticeBulletDamageDealer> bulletDamageDealerCache =
+        new Dictionary<PracticeBulletMovement, PracticeBulletDamageDealer>(64);
+
     private void SpawnSingleProjectile(Vector2 spawnPosition, Vector2 baseDirection)
     {
         LoadBulletContainer();
@@ -192,8 +206,15 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
 
         bullet.SetDirection(baseDirection);
 
-        PracticeBulletDamageDealer dealer =
-            bullet.GetComponent<PracticeBulletDamageDealer>();
+        if (!bulletDamageDealerCache.TryGetValue(bullet, out PracticeBulletDamageDealer dealer) ||
+            dealer == null)
+        {
+            dealer = bullet.GetComponent<PracticeBulletDamageDealer>();
+            if (dealer != null)
+            {
+                bulletDamageDealerCache[bullet] = dealer;
+            }
+        }
 
         if (dealer != null)
         {

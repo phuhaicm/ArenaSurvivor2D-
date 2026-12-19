@@ -69,7 +69,8 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
     private float spriteBaseUnitDiameter = 0.853f; // 512px / 600 PPU
 
     private float nextDamageTickTime;
-    private float lastDrawnRadius = -1f;
+    private Vector3[] ringPositions;
+    private Material runtimeLineMaterial;
 
     public bool IsAuraActive => isAuraActive;
     public float AuraDamage => auraDamage;
@@ -85,10 +86,17 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
     protected override void Awake()
     {
         base.Awake();
-        LoadLineRenderer();
-        EnsurePlasmaVisuals();
         ConfigureLineRenderer();
         UpdateCircleVertices(auraRadius);
+    }
+
+    private void OnDestroy()
+    {
+        if (runtimeLineMaterial != null)
+        {
+            Destroy(runtimeLineMaterial);
+            runtimeLineMaterial = null;
+        }
     }
 
     protected override void OnEnable()
@@ -146,7 +154,8 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
             Shader defaultSpriteShader = Shader.Find("Sprites/Default");
             if (defaultSpriteShader != null)
             {
-                ringLineRenderer.material = new Material(defaultSpriteShader);
+                runtimeLineMaterial = new Material(defaultSpriteShader);
+                ringLineRenderer.sharedMaterial = runtimeLineMaterial;
             }
         }
 
@@ -208,7 +217,11 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
     {
         if (ringLineRenderer == null) return;
 
-        lastDrawnRadius = radius;
+        if (ringPositions == null || ringPositions.Length != circleSegments)
+        {
+            ringPositions = new Vector3[circleSegments];
+        }
+
         if (ringLineRenderer.positionCount != circleSegments)
         {
             ringLineRenderer.positionCount = circleSegments;
@@ -230,13 +243,14 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
                 r += ripple;
             }
 
-            Vector3 localPos = new Vector3(
+            ringPositions[i] = new Vector3(
                 Mathf.Cos(angle) * r,
                 Mathf.Sin(angle) * r,
                 0f
             );
-            ringLineRenderer.SetPosition(i, localPos);
         }
+
+        ringLineRenderer.SetPositions(ringPositions);
     }
 
     private void DealAuraDamageToTargetsInRange()

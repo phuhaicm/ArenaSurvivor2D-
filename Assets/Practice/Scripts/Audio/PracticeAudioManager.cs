@@ -340,6 +340,12 @@ public class PracticeAudioManager : HaiMonoBehaviour
         PlaySfx(clip);
     }
 
+    public void PlayBossWarningSfx()
+    {
+        AudioClip clip = audioLibrary != null ? audioLibrary.BossWarningSfx : null;
+        PlaySfx(clip);
+    }
+
     public void PlayVictorySfx()
     {
         AudioClip clip = victorySfx != null

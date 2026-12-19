@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PracticePooledObject : HaiMonoBehaviour
@@ -11,6 +13,7 @@ public class PracticePooledObject : HaiMonoBehaviour
 
     private PracticeObjectPoolManager ownerPoolManager;
     private IPracticePoolable[] cachedPoolables;//bởi vì có tới 3 script gắn cùng nhau
+    private readonly Dictionary<Type, Component> cachedComponents = new Dictionary<Type, Component>(4);
 
     public GameObject OriginPrefab => originPrefab;
     public bool IsInPool => isInPool;
@@ -21,10 +24,21 @@ public class PracticePooledObject : HaiMonoBehaviour
         CachePoolableComponents();
     }
 
-    protected override void Awake()
+    public T GetCachedComponent<T>() where T : Component
     {
-        base.Awake();
-        CachePoolableComponents();//GetComponentsInChildren<IPracticePoolable>(true) gom tất cả các script đó vào mảng cachedPoolables đúng 1 lần lúc Awake(), giúp những lần bắn sau chỉ cần duyệt mảng có sẵn mà không tốn bộ nhớ gọi GetComponents lại.
+        Type targetType = typeof(T);
+        if (cachedComponents.TryGetValue(targetType, out Component cached) && cached != null)
+        {
+            return (T)cached;
+        }
+
+        T resolved = GetComponent<T>();
+        if (resolved != null)
+        {
+            cachedComponents[targetType] = resolved;
+        }
+
+        return resolved;
     }
 
     private void CachePoolableComponents()
@@ -71,8 +85,8 @@ public class PracticePooledObject : HaiMonoBehaviour
         {
             if (cachedPoolables[i] != null)
             {
+                // Chỉ gọi OnReturnedToPool() khi thu hồi (tránh ResetRuntimeState() bật lại collider ngay trước SetActive(false)).
                 cachedPoolables[i].OnReturnedToPool();
-                cachedPoolables[i].ResetRuntimeState();
             }
         }
     }

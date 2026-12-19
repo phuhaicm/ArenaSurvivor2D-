@@ -65,6 +65,10 @@ public class PracticeBossAttackController : HaiMonoBehaviour
     private int maxAllowedPhaseIndex = 99;
     private float encounterHealthMultiplier = 1f;
     private PracticeBossAttackDefinition lastSelectedAttack;
+    private readonly List<PracticeBossAttackDefinition> validAttackCandidates =
+        new List<PracticeBossAttackDefinition>(8);
+    private readonly List<PracticeBossAttackDefinition> nonRepeatingAttackCandidates =
+        new List<PracticeBossAttackDefinition>(8);
 
     public event Action<int, PracticeBossPhaseDefinition> PhaseChanged;
 
@@ -557,7 +561,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
         }
 
         IReadOnlyList<PracticeBossAttackDefinition> phaseAttacks = activePhase.Attacks;
-        List<PracticeBossAttackDefinition> validCandidates = new List<PracticeBossAttackDefinition>();
+        validAttackCandidates.Clear();
 
         for (int i = 0; i < phaseAttacks.Count; i++)
         {
@@ -565,33 +569,33 @@ public class PracticeBossAttackController : HaiMonoBehaviour
 
             if (attack != null && attack.ProjectilePrefab != null)
             {
-                validCandidates.Add(attack);
+                validAttackCandidates.Add(attack);
             }
         }
 
-        if (validCandidates.Count == 0)
+        if (validAttackCandidates.Count == 0)
         {
             return fallbackAttackDefinition;
         }
 
-        if (validCandidates.Count == 1)
+        if (validAttackCandidates.Count == 1)
         {
-            lastSelectedAttack = validCandidates[0];
+            lastSelectedAttack = validAttackCandidates[0];
             return lastSelectedAttack;
         }
 
-        List<PracticeBossAttackDefinition> nonRepeatingCandidates = new List<PracticeBossAttackDefinition>();
+        nonRepeatingAttackCandidates.Clear();
 
-        for (int i = 0; i < validCandidates.Count; i++)
+        for (int i = 0; i < validAttackCandidates.Count; i++)
         {
-            if (validCandidates[i] != lastSelectedAttack)
+            if (validAttackCandidates[i] != lastSelectedAttack)
             {
-                nonRepeatingCandidates.Add(validCandidates[i]);
+                nonRepeatingAttackCandidates.Add(validAttackCandidates[i]);
             }
         }
 
         List<PracticeBossAttackDefinition> poolToPick =
-            nonRepeatingCandidates.Count > 0 ? nonRepeatingCandidates : validCandidates;
+            nonRepeatingAttackCandidates.Count > 0 ? nonRepeatingAttackCandidates : validAttackCandidates;
 
         int randomIndex = UnityEngine.Random.Range(0, poolToPick.Count);
         lastSelectedAttack = poolToPick[randomIndex];

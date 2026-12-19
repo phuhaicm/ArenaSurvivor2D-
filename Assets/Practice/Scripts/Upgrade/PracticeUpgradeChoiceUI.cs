@@ -95,9 +95,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
             upgradePanel.SetActive(false);
         }
 
-        RefeshButtonTexts();
-        RefeshRerollButton();
-        RefeshSkipButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
+        RefreshSkipButton();
     }
 
     protected override void OnEnable()
@@ -136,10 +136,10 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         SanitizeButtonChildren(skipButton);
     }
 
-    private void SanitizeButtonChildren(Button parentButton)
+    private void SanitizeButtonChildren(Button parentButton)//cơ chế dọn rác raycast
     {
         if (parentButton == null) return;
-
+    //tắt các nút con vô tình lồng vào bên trong
         Button[] childButtons = parentButton.GetComponentsInChildren<Button>(true);
         for (int i = 0; i < childButtons.Length; i++)
         {
@@ -148,7 +148,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
                 childButtons[i].enabled = false;
             }
         }
-
+        //Tắt raycastTarget trên toàn bộ chữ text con
         TMP_Text[] childTexts = parentButton.GetComponentsInChildren<TMP_Text>(true);
         for (int i = 0; i < childTexts.Length; i++)
         {
@@ -168,7 +168,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         foreach (PracticeUpgradeDefinition upgrade in upgradePool)
         {
             if (upgrade == null) continue;
-            if (HasReachedMaxiumLevel(upgrade)) continue;
+            if (HasReachedMaximumLevel(upgrade)) continue;
             availableChoice.Add(upgrade);
         }
     }
@@ -183,7 +183,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         return 0;
     }
 
-    protected bool HasReachedMaxiumLevel(PracticeUpgradeDefinition upgrade)
+    protected bool HasReachedMaximumLevel(PracticeUpgradeDefinition upgrade)
     {
         if (upgrade == null) return true;
         int currentLevel = GetUpgradeLevel(upgrade);
@@ -320,9 +320,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
         pendingUpgradeChoices = 0;
         currentChoices.Clear();
-        RefeshButtonTexts();
-        RefeshRerollButton();
-        RefeshSkipButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
+        RefreshSkipButton();
     }
 
     protected void SetUpgradePanelMenu(bool isChoosingUpgrade)
@@ -348,8 +348,8 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
             HidePanel();
             return;
         }
-        RefeshButtonTexts();
-        RefeshRerollButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
     }
 
     protected void HandleSkipButtonClicked()
@@ -357,11 +357,13 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         PracticeAudioManager.Instance?.PlayButtonClickSfx();
 
         if (pendingUpgradeChoices <= 0) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"{name}: upgrade choice skipped.", this);
+#endif
         CompleteOneChoice();
     }
 
-    protected void RefeshRerollButton()
+    protected void RefreshRerollButton()
     {
         if (rerollButton == null) return;
         bool canReroll = pendingUpgradeChoices > 0 && remainingRerolls > 0 && currentChoices.Count > 0;
@@ -387,7 +389,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         pendingUpgradeChoices = 0;
         HidePanel();
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"{name}: Không còn upgrade hợp lệ", this);
+#endif
     }
 
     protected bool PrepareNextChoices()
@@ -397,9 +401,9 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
         if (!hasReroll) return false;
 
-        RefeshButtonTexts();
-        RefeshRerollButton();
-        RefeshSkipButton();
+        RefreshButtonTexts();
+        RefreshRerollButton();
+        RefreshSkipButton();
         ShowPanel();
         return true;
     }
@@ -421,8 +425,6 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
     private void ApplyChoice(int choiceIndex)
     {
-        PracticeAudioManager.Instance?.PlayButtonClickSfx();
-
         if (!CanChooseUpgrade())
         {
             Debug.LogWarning($"{name}: Cannot choose upgrade.", this);
@@ -434,6 +436,8 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
             Debug.LogWarning($"{name}: Upgrade choice index {choiceIndex} không hợp lệ", this);
             return;
         }
+
+        PracticeAudioManager.Instance?.PlayUpgradePickSfx();
 
         PracticeUpgradeDefinition selectedUpgrade = currentChoices[choiceIndex];//currentChoices là đang hiện 3 upgrade ngẫu nhiên rồi nếu để upgradepool thì sẽ bị kiểu ko còn random nữa mà chọn từ trên xuống
         int currentUpgradeLevel = GetUpgradeLevel(selectedUpgrade);
@@ -472,7 +476,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         HidePanel();
     }
 
-    protected void RefeshSkipButton()
+    protected void RefreshSkipButton()
     {
         if (skipButton == null) return;
         skipButton.interactable = pendingUpgradeChoices > 0;
@@ -514,7 +518,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         }
     }
 
-    private void RefeshButtonTexts()
+    private void RefreshButtonTexts()
     {
         if (choiceButtons == null) return;
         for (int i = 0; i < choiceButtons.Length; i++)

@@ -1,22 +1,36 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
 {
     [Header("Attraction Settings")]
-    [SerializeField, Min(0f)] private float initalAttractionSpeed = 3f;
+    [FormerlySerializedAs("initalAttractionSpeed")]
+    [SerializeField, Min(0f)] private float initialAttractionSpeed = 3f;
     [SerializeField, Min(0f)] private float attractionAcceleration = 8f;
-    [SerializeField, Min(0f)] private float maxiumAttractionSpeed = 11f;
+    [FormerlySerializedAs("maxiumAttractionSpeed")]
+    [SerializeField, Min(0f)] private float maximumAttractionSpeed = 11f;
+
+    [SerializeField] private Rigidbody2D orbRigidbody;
 
     private float currentAttractionSpeed;
     private Transform attractionTarget;
 
     public Transform AttractionTarget => attractionTarget;
-    public bool HasAttractionTartget => attractionTarget != null;
+    public bool HasAttractionTarget => attractionTarget != null;
+
+    protected override void LoadComponents()
+    {
+        base.LoadComponents();
+        if (orbRigidbody == null)
+        {
+            orbRigidbody = GetComponent<Rigidbody2D>();
+        }
+    }
 
     protected override void Awake()
     {
         base.Awake();
-        currentAttractionSpeed = initalAttractionSpeed;
+        currentAttractionSpeed = initialAttractionSpeed;
     }
 
     protected override void OnEnable()
@@ -31,21 +45,21 @@ public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
         base.OnDisable();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        if (!HasAttractionTartget) return;
+        if (!HasAttractionTarget) return;
 
-        UpdateAttractionSpeed();
-        MoveTowardsTarget();
+        UpdateAttractionSpeed(Time.fixedDeltaTime);
+        MoveTowardsTarget(Time.fixedDeltaTime);
     }
 
-    private void UpdateAttractionSpeed()
+    private void UpdateAttractionSpeed(float deltaTime)
     {
         currentAttractionSpeed =
             Mathf.MoveTowards(
                 currentAttractionSpeed,
-                maxiumAttractionSpeed,
-                attractionAcceleration * Time.deltaTime
+                maximumAttractionSpeed,
+                attractionAcceleration * deltaTime
             );
     }
 
@@ -55,28 +69,35 @@ public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
         if (attractionTarget != null) return;
 
         attractionTarget = newTarget;
-        currentAttractionSpeed = initalAttractionSpeed;
+        currentAttractionSpeed = initialAttractionSpeed;
     }
 
-    private void MoveTowardsTarget()
+    private void MoveTowardsTarget(float deltaTime)
     {
-        Vector2 currentPosition = transform.position;
+        Vector2 currentPosition = orbRigidbody != null ? orbRigidbody.position : (Vector2)transform.position;
         Vector2 targetPosition = attractionTarget.position;
 
-        float movementThisFrame = currentAttractionSpeed * Time.deltaTime;
+        float movementThisFrame = currentAttractionSpeed * deltaTime;
         Vector2 newPosition = Vector2.MoveTowards(
             currentPosition,
             targetPosition,
             movementThisFrame
         );
 
-        transform.position = newPosition;
+        if (orbRigidbody != null)
+        {
+            orbRigidbody.MovePosition(newPosition);
+        }
+        else
+        {
+            transform.position = newPosition;
+        }
     }
 
     private void CleanAttractionTarget()
     {
         attractionTarget = null;
-        currentAttractionSpeed = initalAttractionSpeed;
+        currentAttractionSpeed = initialAttractionSpeed;
     }
 
     public void OnTakenFromPool()

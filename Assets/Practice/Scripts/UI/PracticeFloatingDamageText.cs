@@ -25,12 +25,6 @@ public class PracticeFloatingDamageText : HaiMonoBehaviour, IPracticePoolable
         LoadDamageText();
     }
 
-    protected override void Awake()
-    {
-        base.Awake();
-        LoadDamageText();
-    }
-
     private void LoadDamageText()
     {
         if (damageText != null)

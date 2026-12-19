@@ -1,0 +1,18 @@
+{
+    "name": "ArenaSurvivor.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:d1d96cd95e9a2c241afdb5db0683913a"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

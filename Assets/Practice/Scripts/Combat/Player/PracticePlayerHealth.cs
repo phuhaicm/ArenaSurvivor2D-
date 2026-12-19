@@ -55,9 +55,11 @@ public class PracticePlayerHealth : PracticeHealthBase
     {
         base.Die();
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"{name}: Game Over.",
             this
         );
+#endif
     }
 }
