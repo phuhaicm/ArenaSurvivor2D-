@@ -67,7 +67,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
 
         Instance = this;
 
-        if (persistAcrossScenes)
+        if (persistAcrossScenes && Application.isPlaying)
         {
             Transform rootTransform = transform.root != null ? transform.root : transform;
             DontDestroyOnLoad(rootTransform.gameObject);
