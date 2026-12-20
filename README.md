@@ -100,7 +100,7 @@ Run via **Window → General → Test Runner → EditMode → Run All** (9 tests
 ```text
 Assets/Practice/
 ├── Data/                   # ScriptableObjects (Upgrades, Enemy Types, Boss Phases/Attacks, Audio Library)
-├── Prefabs/                # Player, Enemies, Final Boss, Projectiles, XP Orbs, UI
+├── Prefabs/                # Audio, Enemies, Final Boss, Projectiles, XP Orbs, Floating Damage Text
 ├── Scenes/
 │   ├── PracticeMainMenu.unity
 │   └── Practice_CoreLoop.unity
@@ -117,7 +117,7 @@ Assets/Practice/
     ├── SaveSystem/
     ├── Score/
     ├── Survival/
-    ├── Tests/EditMode/     # ArenaSurvivor.Tests.EditMode.asmdef + 9 NUnit tests
+    ├── Tests/EditMode/     # ArenaSurvivor.Tests.EditMode/ (.asmdef + 9 NUnit tests)
     ├── UI/
     ├── Upgrade/
     ├── Utilities/          # PracticeTargetRegistry, PracticeNearestEnemyFinder, Pooling/ (PracticeObjectPoolManager)
