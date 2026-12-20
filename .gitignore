@@ -7,12 +7,14 @@
 /[Uu]ser[Ss]ettings/
 
 .vs/
+.vscode/
 .idea/
 .gradle/
 
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
