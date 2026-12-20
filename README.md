@@ -6,6 +6,12 @@ A 2D top-down space arena survivor built with **Unity 2022.3.62f1 LTS** and **C#
 - **Engine:** Unity `2022.3.62f1` LTS (2D)
 - **Automated Tests:** 9/9 EditMode NUnit tests passing
 
+![ArenaSurvivor2D Gameplay](Docs/media/gameplay.gif)
+
+| Multi-Phase Boss Encounter | Roguelite Upgrade Selection |
+| :---: | :---: |
+| ![Final Boss Fight](Docs/media/boss_fight.png) | ![Upgrade Selection UI](Docs/media/upgrade_ui.png) |
+
 ---
 
 ## About the Project
