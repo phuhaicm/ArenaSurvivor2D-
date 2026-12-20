@@ -102,12 +102,24 @@ public class PracticeXPAttractable : HaiMonoBehaviour, IPracticePoolable
 
     public void OnTakenFromPool()
     {
+        LoadComponents();
         CleanAttractionTarget();
+        if (orbRigidbody != null)
+        {
+            orbRigidbody.position = transform.position;
+            orbRigidbody.velocity = Vector2.zero;
+            orbRigidbody.angularVelocity = 0f;
+        }
     }
 
     public void OnReturnedToPool()
     {
         CleanAttractionTarget();
+        if (orbRigidbody != null)
+        {
+            orbRigidbody.velocity = Vector2.zero;
+            orbRigidbody.angularVelocity = 0f;
+        }
     }
 
     public void ResetRuntimeState()

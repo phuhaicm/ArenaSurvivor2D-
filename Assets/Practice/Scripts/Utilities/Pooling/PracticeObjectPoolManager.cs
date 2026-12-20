@@ -107,8 +107,12 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            PracticePooledObject instance =
-                CreateNewInstance(prefab, targetParent);
+            PracticePooledObject instance = CreateNewInstance(
+                prefab,
+                targetParent,
+                Vector3.zero,
+                Quaternion.identity
+            );
 
             instance.NotifyReturnedToPool();
             instance.gameObject.SetActive(false);
@@ -154,9 +158,16 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
             pooledInstance = queue.Dequeue();
         }
 
+        bool isNewlyCreated = false;
         if (pooledInstance == null)
         {
-            pooledInstance = CreateNewInstance(prefab, targetParent);
+            pooledInstance = CreateNewInstance(
+                prefab,
+                targetParent,
+                position,
+                rotation
+            );
+            isNewlyCreated = true;
         }
 
         Transform instanceTransform = pooledInstance.transform;
@@ -166,8 +177,16 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
             instanceTransform.SetParent(targetParent, false);
         }
 
-        instanceTransform.SetPositionAndRotation(position, rotation);
-        pooledInstance.gameObject.SetActive(true);
+        if (!isNewlyCreated)
+        {
+            instanceTransform.SetPositionAndRotation(position, rotation);
+        }
+
+        if (!pooledInstance.gameObject.activeSelf)
+        {
+            pooledInstance.gameObject.SetActive(true);
+        }
+
         pooledInstance.NotifyTakenFromPool();
 
         return pooledInstance;
@@ -356,13 +375,15 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
 
     private PracticePooledObject CreateNewInstance(
         GameObject prefab,
-        Transform parentContainer
+        Transform parentContainer,
+        Vector3 position,
+        Quaternion rotation
     )
     {
         GameObject newObj = Instantiate(
             prefab,
-            Vector3.zero,
-            Quaternion.identity,
+            position,
+            rotation,
             parentContainer
         );
 

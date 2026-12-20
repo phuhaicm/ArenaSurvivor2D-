@@ -4,8 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class PracticeEnemyChase : HaiMonoBehaviour, IPracticePoolable
 {
-    // Lưu đệm Transform của Player ở cấp static để 1.000 con quái dùng chung ngay lập tức (O(1)),
-    // không phải gọi FindGameObjectWithTag("Player") 1.000 lần khi khởi tạo Pool.
+    // Cache the player Transform statically so pooled enemies avoid repeated tag lookups.
     private static Transform cachedPlayerTarget;
 
     [Header("Chase Settings")]
@@ -140,7 +139,15 @@ public class PracticeEnemyChase : HaiMonoBehaviour, IPracticePoolable
 
     public void OnTakenFromPool()
     {
+        LoadComponents();
         nextTargetSearchTime = 0f;
+
+        if (enemyRigidbody != null)
+        {
+            enemyRigidbody.position = transform.position;
+            enemyRigidbody.velocity = Vector2.zero;
+            enemyRigidbody.angularVelocity = 0f;
+        }
 
         if (target == null)
         {
@@ -152,8 +159,8 @@ public class PracticeEnemyChase : HaiMonoBehaviour, IPracticePoolable
     {
         if (enemyRigidbody != null)
         {
-            enemyRigidbody.velocity = Vector2.zero;//phải có cái này để reset quái hồi sinh từ pool ko tiếp tục trôi dạt về phía sau theo quán tính nữa
-
+            // Clear residual physics velocity so reused enemies do not drift on respawn.
+            enemyRigidbody.velocity = Vector2.zero;
             enemyRigidbody.angularVelocity = 0f;
         }
     }
