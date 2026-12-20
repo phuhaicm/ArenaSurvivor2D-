@@ -4,6 +4,10 @@ using UnityEngine;
 [RequireComponent(typeof(LineRenderer))]
 public class PracticePlayerDamageAura : HaiMonoBehaviour
 {
+    [Header("Follow Target")]
+    [SerializeField]
+    private Transform followTarget;
+
     [Header("Aura Combat Stats")]
     [SerializeField]
     private bool isAuraActive = true;
@@ -79,6 +83,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
     protected override void LoadComponents()
     {
         base.LoadComponents();
+        LoadFollowTarget();
         LoadLineRenderer();
         EnsurePlasmaVisuals();
     }
@@ -86,6 +91,8 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
     protected override void Awake()
     {
         base.Awake();
+        LoadFollowTarget();
+        SyncFollowPosition();
         ConfigureLineRenderer();
         UpdateCircleVertices(auraRadius);
     }
@@ -102,8 +109,43 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
     protected override void OnEnable()
     {
         base.OnEnable();
+        LoadFollowTarget();
+        SyncFollowPosition();
         nextDamageTickTime = Time.time + damageTickInterval;
         UpdateVisualState();
+    }
+
+    private void LoadFollowTarget()
+    {
+        if (followTarget != null && followTarget.GetComponent<PracticePlayerHealth>() != null)
+        {
+            return;
+        }
+
+        if (transform.parent != null)
+        {
+            PracticePlayerHealth siblingPlayer =
+                transform.parent.GetComponentInChildren<PracticePlayerHealth>();
+            if (siblingPlayer != null)
+            {
+                followTarget = siblingPlayer.transform;
+                return;
+            }
+        }
+
+        PracticePlayerHealth foundPlayer = FindFirstObjectByType<PracticePlayerHealth>();
+        if (foundPlayer != null)
+        {
+            followTarget = foundPlayer.transform;
+        }
+    }
+
+    private void SyncFollowPosition()
+    {
+        if (followTarget != null && transform.parent != followTarget)
+        {
+            transform.position = followTarget.position;
+        }
     }
 
     private void LoadLineRenderer()
@@ -170,6 +212,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
             return;
         }
 
+        SyncFollowPosition();
         AnimateAuraRing();
 
         if (Time.time >= nextDamageTickTime)
@@ -177,6 +220,16 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
             nextDamageTickTime = Time.time + damageTickInterval;
             DealAuraDamageToTargetsInRange();
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (!isAuraActive)
+        {
+            return;
+        }
+
+        SyncFollowPosition();
     }
 
     private void AnimateAuraRing()

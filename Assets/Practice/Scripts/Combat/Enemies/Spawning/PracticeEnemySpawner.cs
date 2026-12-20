@@ -113,7 +113,8 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
             mainCamera = Camera.main;
         }
 
-        if (playerTarget == null && playerHealth != null)
+        if (playerHealth != null &&
+            (playerTarget == null || playerTarget.GetComponent<PracticePlayerHealth>() == null))
         {
             playerTarget = playerHealth.transform;
         }
