@@ -60,7 +60,7 @@ public class PracticeFinalBossController : HaiMonoBehaviour
         if (activeBoss == null)
         {
             bossSpawned = false;
-            Debug.LogError($"{name}: Spawn Boss thất bại.", this);
+            Debug.LogError($"{name}: Failed to spawn Boss.", this);
             return false;
         }
 

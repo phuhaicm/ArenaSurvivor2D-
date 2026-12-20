@@ -25,11 +25,11 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
     protected float projectileSpreadAngle = 12f;
 
     [Header("Ship Aiming & Rotation")]
-    [Tooltip("Tự động xoay mũi tàu và nòng súng về hướng quái gần nhất khi có quái, hoặc theo hướng di chuyển WASD.")]
+    [Tooltip("Automatically rotate the ship toward the nearest enemy, or along the movement direction when idle.")]
     [SerializeField]
     protected bool autoRotateShip = true;
 
-    [Tooltip("Tốc độ xoay đầu tàu (độ/giây) đảm bảo phản hồi tức thì và mượt mà.")]
+    [Tooltip("Ship rotation speed in degrees per second.")]
     [SerializeField, Min(180f)]
     protected float rotationSpeed = 900f;
 
@@ -104,7 +104,7 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
 
     private void LateUpdate()
     {
-        // Xoay tàu trong LateUpdate sau khi Rigidbody2D.Interpolate đã cập nhật vị trí để tránh giật khựng khung hình
+        // Rotate in LateUpdate after Rigidbody2D interpolation to avoid visual jitter.
         if (autoRotateShip)
         {
             UpdateShipRotation(currentAimTarget);
@@ -115,12 +115,12 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
     {
         Vector2 aimDirection = Vector2.zero;
 
-        // Ưu tiên 1: Hướng về kẻ địch gần nhất trong tầm ngắm
+        // Priority 1: aim at the active target.
         if (target != null && !target.IsDead && target.gameObject.activeInHierarchy)
         {
             aimDirection = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;
         }
-        // Ưu tiên 2: Khi không có quái, hướng mũi tàu theo hướng đang lái (WASD / vận tốc hiện tại)
+        // Priority 2: face the current movement direction when no target is in range.
         else if (playerMovement != null && playerMovement.CurrentVelocity.sqrMagnitude > 0.01f)
         {
             aimDirection = playerMovement.CurrentVelocity.normalized;
@@ -132,12 +132,10 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
 
         if (aimDirection.sqrMagnitude > 0.001f)
         {
-            // Trục Y của Sprite tàu (Short-Lazer-Ship) hướng lên trên, nên trừ 90 độ để đầu tàu xoay chính xác về hướng mục tiêu
+            // Offset by -90 degrees because the ship sprite faces +Y by default.
             float targetAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg - 90f;
             Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-            //phải có rotatetoward để tàu xoay mượt mà ko bị lỗi animation khi 2 enemy để hướng tới
-            
         }
     }
 
@@ -178,7 +176,7 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
             }
         }
 
-        // Chỉ phát âm thanh bắn đúng 1 lần cho mỗi loạt đạn (dù bắn 1 viên hay chùm nhiều viên)
+        // Play shoot SFX once per volley regardless of projectile count.
         PracticeAudioManager.Instance?.PlayShootSfx();
 
         nextShootTime = Time.time + shootInterval;
@@ -197,7 +195,7 @@ public class PracticeShooterWithDamage : HaiMonoBehaviour
                 spawnPosition,
                 Quaternion.identity,
                 bulletContainer
-            );//giúp rút đạn từ kho Pool đã tạo sẵn với 0 byte cấp phát rác 
+            );
 
         if (bullet == null)
         {

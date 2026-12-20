@@ -14,13 +14,13 @@ public static class PracticeSaveEditorTools
 
         if (!File.Exists(path))
         {
-            Debug.LogWarning($"[Save Tools] Chưa có file save tại: {path}");
+            Debug.LogWarning($"[Save Tools] No save file found at: {path}");
             return;
         }
 
         string json = File.ReadAllText(path);
         Debug.Log(
-            $"<color=#4CAF50><b>[Save Tools] Nội dung JSON ({path}):</b></color>\n{json}"
+            $"<color=#4CAF50><b>[Save Tools] JSON Contents ({path}):</b></color>\n{json}"
         );
     }
 
@@ -49,8 +49,8 @@ public static class PracticeSaveEditorTools
         File.WriteAllText(path, "{ CORRUPTED_JSON_FILE_TEST !!! ");
 
         Debug.LogWarning(
-            $"[Save Tools] Đã giả lập làm hỏng file save chính tại: {path}. " +
-            "Hãy bấm Play để kiểm chứng hệ thống tự động khôi phục từ file .bak!"
+            $"[Save Tools] Simulated corrupted primary save at: {path}. " +
+            "Enter Play Mode to verify automatic recovery from .bak."
         );
     }
 
@@ -75,7 +75,7 @@ public static class PracticeSaveEditorTools
         PlayerPrefs.DeleteKey("PracticeBestScore");
         PlayerPrefs.Save();
 
-        Debug.Log("<color=#FF9800><b>[Save Tools] Đã xóa sạch toàn bộ dữ liệu Save về mặc định!</b></color>");
+        Debug.Log("<color=#FF9800><b>[Save Tools] Cleared all save data back to defaults.</b></color>");
     }
 }
 #endif

@@ -27,9 +27,7 @@ public class PracticeEnemyContactDamage
             return;
         }
 
-        // CHỐT CHẶN O(1) QUAN TRỌNG NHẤT:
-        // Nếu vật chạm vào không nằm ở Layer PlayerBody (3) và không mang Tag "Player",
-        // thoát ngay lập tức (0 gọi GetComponent, 0 tốn CPU khi 1.000 con quái đứng chồng lên nhau!)
+        // Fast O(1) layer/tag guard to skip GetComponent calls when enemies overlap each other.
         GameObject otherObj = other.gameObject;
         if (otherObj.layer != PlayerBodyLayer && !otherObj.CompareTag("Player"))
         {

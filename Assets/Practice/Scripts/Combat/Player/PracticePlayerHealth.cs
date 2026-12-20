@@ -30,10 +30,6 @@ public class PracticePlayerHealth : PracticeHealthBase
 
         float previousHealth = currentHealth;
 
-        // HealthBase chịu trách nhiệm:
-        // - giảm Health
-        // - phát DamageTaken & HealthChanged
-        // - gọi Die nếu Health bằng 0
         base.TakeDamage(damageAmount);
 
         float actualDamageTaken = previousHealth - currentHealth;
@@ -43,7 +39,7 @@ public class PracticePlayerHealth : PracticeHealthBase
             return;
         }
 
-        // Chỉ bắt đầu bất tử nếu Player vẫn còn sống.
+        // Only start invulnerability frames if the player survived the hit.
         if (!isDead)
         {
             invulnerabilityEndTime =

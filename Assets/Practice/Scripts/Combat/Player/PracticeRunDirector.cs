@@ -19,28 +19,28 @@ public class PracticeRunDirector : HaiMonoBehaviour
     [SerializeField]
     private PracticePlayerKillCounter killCounter;
 
-    [Header("Multi-Wave & Flow Settings (5-Minute Standard Pacing)")]
-    [Tooltip("Bật chế độ Multi-Wave: Sinh tồn Wave 1 -> Mid-Boss (1 cây máu) -> Sinh tồn Wave 2 -> Final Boss (Đa cây máu).")]
+    [Header("Multi-Wave & Flow Settings")]
+    [Tooltip("Enable multi-wave flow: Wave 1 -> Mid-Boss (single phase) -> Wave 2 -> Final Boss (multi-phase).")]
     [SerializeField]
     private bool enableMultiWave = true;
 
-    [Tooltip("Thời gian sinh tồn của Wave 1 (giây) trước khi Mid-Boss xuất hiện (Chuẩn: 120s).")]
+    [Tooltip("Wave 1 survival duration in seconds before the Mid-Boss spawns.")]
     [SerializeField, Min(10f)]
     private float wave1SurvivalDuration = 120f;
 
-    [Tooltip("Hệ số máu của Mid-Boss (Boss Đợt 1). Boss này chỉ có 1 cây máu duy nhất.")]
+    [Tooltip("Health multiplier for the Wave 1 Mid-Boss (single health bar).")]
     [SerializeField, Min(0.2f)]
     private float midBossHealthMultiplier = 0.6f;
 
-    [Tooltip("Thời gian sinh tồn của Wave 2 (giây) trước khi Final Boss xuất hiện (Chuẩn: 150s).")]
+    [Tooltip("Wave 2 survival duration in seconds before the Final Boss spawns.")]
     [SerializeField, Min(10f)]
     private float wave2SurvivalDuration = 150f;
 
-    [Tooltip("Hệ số máu của Final Boss (Boss Đợt 2).")]
+    [Tooltip("Health multiplier for the Wave 2 Final Boss.")]
     [SerializeField, Min(0.2f)]
     private float finalBossHealthMultiplier = 1.2f;
 
-    [Tooltip("Số Phase tối đa của Final Boss (1 = 2 Phase [0,1], 2 = 3 Phase [0,1,2]).")]
+    [Tooltip("Maximum phase index for the Final Boss (1 = 2 phases [0..1], 2 = 3 phases [0..2]).")]
     [SerializeField, Range(0, 3)]
     private int finalBossMaxPhaseIndex = 2;
 
@@ -271,7 +271,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
             waveElite1Spawned = true;
             enemySpawner.SpawnEliteEnemy();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Debug.Log($"<color=#FF9100><b>[Wave {currentWaveIndex} Event]</b></color> ELITE ENEMY XUẤT HIỆN!", this);
+            Debug.Log($"<color=#FF9100><b>[Wave {currentWaveIndex} Event]</b></color> ELITE ENEMY SPAWNED!", this);
 #endif
         }
 
@@ -283,7 +283,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
             int spawned = enemySpawner.SpawnAmbushRing(ambushCount, ambushRingRadius);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log(
-                $"<color=#FF1744><b>[Wave {currentWaveIndex} Event]</b></color> AMBUSH SWARM! {spawned} quái bao vây Player!",
+                $"<color=#FF1744><b>[Wave {currentWaveIndex} Event]</b></color> AMBUSH SWARM! {spawned} enemies surrounding the player.",
                 this
             );
 #endif
@@ -300,7 +300,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
                 enemySpawner.SpawnEliteEnemy();
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Debug.Log($"<color=#FF9100><b>[Wave {currentWaveIndex} Event]</b></color> ELITE REINFORCEMENT XUẤT HIỆN!", this);
+            Debug.Log($"<color=#FF9100><b>[Wave {currentWaveIndex} Event]</b></color> ELITE REINFORCEMENT SPAWNED!", this);
 #endif
         }
     }
@@ -318,7 +318,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
 
         if (bossController == null)
         {
-            Debug.LogError($"{name}: Không tìm thấy PracticeFinalBossController.", this);
+            Debug.LogError($"{name}: PracticeFinalBossController not found.", this);
             return;
         }
 
@@ -330,7 +330,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
 
         if (!spawnedSuccessfully)
         {
-            Debug.LogWarning($"{name}: Không thể triệu hồi Mid-Boss. Chuyển tiếp sang Wave 2.", this);
+            Debug.LogWarning($"{name}: Failed to spawn Mid-Boss. Advancing to Wave 2.", this);
             TransitionToWave2();
             return;
         }
@@ -351,7 +351,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
 
         if (bossController == null)
         {
-            Debug.LogError($"{name}: Không tìm thấy PracticeFinalBossController.", this);
+            Debug.LogError($"{name}: PracticeFinalBossController not found.", this);
             return;
         }
 
@@ -363,7 +363,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
 
         if (!spawnedSuccessfully)
         {
-            Debug.LogWarning($"{name}: Không thể bắt đầu Final Boss Phase. Chuyển sang Victory.", this);
+            Debug.LogWarning($"{name}: Failed to start Final Boss phase. Proceeding to Victory.", this);
             RequestVictory();
             return;
         }
@@ -431,8 +431,8 @@ public class PracticeRunDirector : HaiMonoBehaviour
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
-            $"<color=#4CAF50><b>[Run Director]</b></color> MID-BOSS HẠ GỤC! " +
-            $"Bước vào WAVE 2: Sinh tồn {wave2SurvivalDuration}s trước Final Boss!",
+            $"<color=#4CAF50><b>[Run Director]</b></color> MID-BOSS DEFEATED! " +
+            $"Entering WAVE 2: survive {wave2SurvivalDuration}s before the Final Boss.",
             this
         );
 #endif
@@ -444,7 +444,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
 
         if (gameStateController == null)
         {
-            Debug.LogError($"{name}: Không tìm thấy PracticeGameStateController.", this);
+            Debug.LogError($"{name}: PracticeGameStateController not found.", this);
             return;
         }
 
@@ -453,7 +453,7 @@ public class PracticeRunDirector : HaiMonoBehaviour
         bool victoryStarted = gameStateController.RequestVictory();
         if (!victoryStarted && !gameStateController.IsVictory)
         {
-            Debug.LogWarning($"{name}: Yêu cầu Victory bị từ chối.", this);
+            Debug.LogWarning($"{name}: Victory request was rejected.", this);
         }
     }
 

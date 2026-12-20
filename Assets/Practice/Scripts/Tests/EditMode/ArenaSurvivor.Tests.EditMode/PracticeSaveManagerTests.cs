@@ -29,7 +29,7 @@ public class PracticeSaveManagerTests
     [SetUp]
     public void SetUp()
     {
-        // Sao lưu file save thật và legacy PlayerPrefs trên máy để test 100% độc lập & không làm mất dữ liệu người chơi
+        // Back up existing local save files and legacy PlayerPrefs to keep tests isolated and lossless.
         hadOriginalMainFile = File.Exists(PracticeSaveManager.MainSaveFilePath);
         if (hadOriginalMainFile)
         {
@@ -54,7 +54,7 @@ public class PracticeSaveManagerTests
         DeleteTestSaveFiles();
         RestoreLegacyPlayerPrefs();
 
-        // Khôi phục lại file save thật của người chơi (nếu có trước khi test)
+        // Restore the user's original save files if they existed before the test.
         if (hadOriginalMainFile)
         {
             File.WriteAllText(PracticeSaveManager.MainSaveFilePath, originalMainJson);
@@ -152,7 +152,7 @@ public class PracticeSaveManagerTests
             highestLevelReached: 11
         );
 
-        // Khởi tạo lại SaveManager từ đầu để đọc lại từ file JSON trên đĩa
+        // Recreate SaveManager from scratch to verify persistence from disk.
         CreateFreshManager();
 
         Assert.AreEqual(0.65f, saveManager.Data.settings.masterVolume, 0.001f);
@@ -167,23 +167,23 @@ public class PracticeSaveManagerTests
     [Test]
     public void LoadSaveData_WhenMainJsonCorrupted_RecoversFromBackupFile()
     {
-        // Lần lưu 1: tạo file chính hợp lệ với BestScore = 1234
+        // Save 1: write a valid primary save with BestScore = 1234.
         saveManager.SetBestScore(1234, saveImmediately: true);
-        // Lần lưu 2: Atomic Save sẽ tự đẩy bản 1234 sang file .bak trước khi ghi đè file chính
+        // Save 2: atomic save promotes the previous valid save (1234) into .bak before replacing primary.
         saveManager.SaveVolumeSettings(0.5f, 0.5f, 0.5f);
 
         Assert.IsTrue(File.Exists(PracticeSaveManager.BackupSaveFilePath));
 
-        // Cố tình làm hỏng file JSON chính
+        // Corrupt the primary JSON file intentionally.
         File.WriteAllText(PracticeSaveManager.MainSaveFilePath, "{ CORRUPTED_JSON_DATA !!!");
 
-        // Tắt tạm logger trong phạm vi gọi LoadSaveData() để không xả cảnh báo vàng giả vào Console khi cố tình phá JSON
+        // Temporarily suppress expected warning logs while intentionally loading corrupted JSON.
         bool previousLogEnabled = Debug.unityLogger.logEnabled;
         try
         {
             Debug.unityLogger.logEnabled = false;
             CreateFreshManager();
-            // Trong EditMode, AddComponent không tự chạy Awake() -> gọi LoadSaveData() ngay tại đây để khôi phục từ .bak
+            // EditMode AddComponent does not auto-invoke Awake(); call LoadSaveData() explicitly to trigger .bak recovery.
             saveManager.LoadSaveData();
         }
         finally
@@ -197,14 +197,14 @@ public class PracticeSaveManagerTests
     [Test]
     public void SetBestScore_RamThenFlushImmediately_PersistsNewRecordToDisk()
     {
-        // Giả lập lúc đang chiến đấu: cập nhật kỷ lục trên RAM (0 Disk I/O)
+        // Simulate active combat: update BestScore in RAM only (zero disk I/O).
         saveManager.SetBestScore(9999, saveImmediately: false);
         Assert.AreEqual(9999, saveManager.GetBestScore());
 
-        // Giả lập lúc Pause -> Back to Menu: flush kỷ lục đang có trên RAM xuống đĩa
+        // Simulate run end / return to menu: flush in-memory BestScore to disk.
         saveManager.SetBestScore(9999, saveImmediately: true);
 
-        // Reload lại từ đĩa -> kỷ lục 9999 phải được lưu đầy đủ
+        // Reload from disk and verify BestScore persisted.
         CreateFreshManager();
 
         Assert.AreEqual(9999, saveManager.GetBestScore());

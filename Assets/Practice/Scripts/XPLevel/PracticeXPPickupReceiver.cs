@@ -7,7 +7,7 @@ public class PracticeXPPickupReceiver : HaiMonoBehaviour
     protected override void LoadComponents()
     {
         base.LoadComponents();
-        playerExperience = GetComponentInParent<PracticePlayerExperience>();//tại vì component nằm trên player và thể hiện rõ object này là object nhận kinh nghiệm nên chọn component này
+        playerExperience = GetComponentInParent<PracticePlayerExperience>();
     }
     private void OnTriggerEnter2D(Collider2D other) {
         if(playerExperience == null) return;

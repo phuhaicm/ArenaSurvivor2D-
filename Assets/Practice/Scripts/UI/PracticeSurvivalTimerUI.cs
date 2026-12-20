@@ -10,7 +10,7 @@ public class PracticeSurvivalTimerUI : HaiMonoBehaviour
     [SerializeField] protected TextMeshProUGUI timerText;
     [SerializeField] protected TextMeshProUGUI finalTimeText;
 
-    // Lưu đệm số giây nguyên đã hiển thị ở lần trước để chỉ nối chuỗi đúng 1 lần mỗi giây (Zero-GC)
+    // Cache last displayed whole second so string formatting runs at most once per second.
     private int lastDisplayedSecond = -1;
 
     protected override void LoadComponents()
@@ -101,10 +101,9 @@ public class PracticeSurvivalTimerUI : HaiMonoBehaviour
     {
         if (timerText == null) return;
 
-        int currentSecond = Mathf.Max(0, Mathf.FloorToInt(elapsedTime));//lấy phần nguyên của số giây hiện tại
-        
+        int currentSecond = Mathf.Max(0, Mathf.FloorToInt(elapsedTime));
 
-        // Guard Clause Zero-GC: Nếu vẫn đang trong cùng 1 giây thì thoát ngay (0 B cấp phát chuỗi, 0 rebuild TMP Mesh)
+        // Skip formatting and TMP mesh rebuild while still within the same second.
         if (currentSecond == lastDisplayedSecond)
         {
             return;

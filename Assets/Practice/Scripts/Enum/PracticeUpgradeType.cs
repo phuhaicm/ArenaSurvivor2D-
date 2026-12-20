@@ -5,7 +5,7 @@ public enum PracticeUpgradeCategory
     Utility = 2
 }
 
-public enum PracticeUpgradeType // dùng enum thay cho string để tránh lỗi gõ sai ký tự (magic string)
+public enum PracticeUpgradeType
 {
     BulletDamage = 0,
     FireRate = 1,

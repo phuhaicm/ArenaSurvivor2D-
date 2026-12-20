@@ -18,7 +18,7 @@ public class PracticeRunScore : HaiMonoBehaviour
 
     protected int finalScore;
     protected bool isScore;
-    private int lastRecordedSecond = -1;//tính điểm luôn giây 0
+    private int lastRecordedSecond = -1;
 
     public int FinalScore => finalScore;
     public bool IsScore => isScore;
@@ -160,7 +160,7 @@ public class PracticeRunScore : HaiMonoBehaviour
         if (isScore) return;
 
         int currentSecond = Mathf.FloorToInt(elapsedSeconds);
-        // Chỉ tính lại điểm theo thời gian mỗi khi sang giây mới để tránh phát sự kiện mỗi frame (0 GC Alloc)
+        // Recalculate time score once per whole second to avoid per-frame HUD events.
         if (currentSecond == lastRecordedSecond)
         {
             return;
@@ -193,7 +193,7 @@ public class PracticeRunScore : HaiMonoBehaviour
                 kills,
                 finalScore,
                 level
-            );//để lưu kỷ lục ra file JSON
+            );
         }
     }
 

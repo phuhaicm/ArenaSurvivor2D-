@@ -67,8 +67,7 @@ public class PracticeSpriteFlashFeedback
 
     private void CacheOriginalColor()
     {
-        // Guard Clause: Chỉ lưu màu gốc đúng 1 lần duy nhất lúc khởi tạo
-        // để không bao giờ lưu nhầm flashColor (màu đỏ) làm màu gốc khi tái sử dụng từ Pool
+        // Cache the base sprite color once on initialization so pooled reuse never captures flashColor.
         if (hasCachedOriginalColor || targetSprite == null)
         {
             return;
@@ -80,7 +79,7 @@ public class PracticeSpriteFlashFeedback
 
     public void PlayFlash()
     {
-        // Nếu đối tượng đang bị tắt (ví dụ vừa chết và về Pool trong cùng frame), không chạy Coroutine
+        // Skip starting a coroutine if the object was deactivated (e.g. killed and pooled in the same frame).
         if (!isActiveAndEnabled || targetSprite == null)
         {
             return;

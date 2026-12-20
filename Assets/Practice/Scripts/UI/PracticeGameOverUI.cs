@@ -238,7 +238,7 @@ public class PracticeGameOverUI : HaiMonoBehaviour
         if (playerHealth == null)
         {
             Debug.LogError(
-                $"{name}: Player Health đang null.",
+                $"{name}: Player Health reference is null.",
                 this
             );
 
@@ -269,7 +269,7 @@ public class PracticeGameOverUI : HaiMonoBehaviour
         if (gameStateController == null)
         {
             Debug.LogError(
-                $"{name}: Game State Controller đang null.",
+                $"{name}: Game State Controller reference is null.",
                 this
             );
 

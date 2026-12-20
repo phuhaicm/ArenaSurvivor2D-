@@ -9,7 +9,7 @@ public class PracticeShooterStatsDebugUI : HaiMonoBehaviour
     [SerializeField]
     protected TextMeshProUGUI statsText;
 
-    // Lưu đệm các giá trị đã hiển thị ở lần trước để tránh nối chuỗi (GC Alloc) mỗi frame trong Update
+    // Cache last displayed stats to avoid per-frame string allocations in Update.
     private int cachedBulletDamage = -1;
     private float cachedShootInterval = -1f;
     private int cachedProjectileCount = -1;
@@ -38,7 +38,7 @@ public class PracticeShooterStatsDebugUI : HaiMonoBehaviour
         base.Awake();
 
 #if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-        // Tự động ẩn Debug UI trong bản Release Build chính thức
+        // Automatically hide debug UI in release builds.
         gameObject.SetActive(false);
         return;
 #endif
@@ -74,7 +74,7 @@ public class PracticeShooterStatsDebugUI : HaiMonoBehaviour
         float currentInterval = shooter.ShootInterval;
         int currentProjectiles = shooter.ProjectileCount;
 
-        // Guard Clause: Nếu cả 3 chỉ số súng không hề thay đổi so với frame trước -> Thoát ngay (0 GC Alloc!)
+        // Skip formatting and TMP mesh rebuild when none of the stats changed.
         if (currentDamage == cachedBulletDamage &&
             Mathf.Approximately(currentInterval, cachedShootInterval) &&
             currentProjectiles == cachedProjectileCount)

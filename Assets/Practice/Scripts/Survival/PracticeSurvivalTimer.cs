@@ -68,8 +68,7 @@ public class PracticeSurvivalTimer : HaiMonoBehaviour
     {
         if (!isRunning) return;
 
-        // Guard Clause: Khi game đang Pause hoặc chọn Upgrade (Time.timeScale = 0 -> Time.deltaTime = 0),
-        // không phát sự kiện TimeChanged vô ích mỗi khung hình.
+        // Skip firing TimeChanged while paused or choosing upgrades (Time.timeScale == 0).
         if (Time.deltaTime <= 0f) return;
 
         elapsedTime += Time.deltaTime;

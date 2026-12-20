@@ -268,13 +268,13 @@ public class PracticeAudioManager : HaiMonoBehaviour
             ? gameplayMusic
             : (audioLibrary != null ? audioLibrary.GameplayBgm : null);
 
-        // Nếu dùng chung file nhạc với Gameplay thì tăng nhẹ pitch lên 1.06 để tạo nhịp dồn dập khi đánh Boss
+        // Slightly pitch up when reusing the standard gameplay track to intensify boss encounters.
         float pitch = (clip != null && clip == normalGameClip) ? 1.06f : 1f;
         PlayMusic(clip, pitch);
     }
 
     // =========================================================
-    // SFX HELPERS (Tương thích 100% với toàn bộ Caller trong dự án)
+    // SFX HELPERS
     // =========================================================
 
     public void PlayShootSfx()

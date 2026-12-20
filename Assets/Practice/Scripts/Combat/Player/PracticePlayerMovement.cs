@@ -60,7 +60,7 @@ public class PracticePlayerMovement : HaiMonoBehaviour
             return;
         }
 
-        // Dùng bán kính cố định không đổi theo góc xoay tàu để tránh rung biên khi vừa xoay vừa sát mép màn hình
+        // Use a rotation-invariant radius so rotating near arena edges does not jitter bounds clamping.
         Vector2 extents = playerCollider.bounds.extents;
         float stableExtent = Mathf.Max(extents.x, extents.y);
         cachedColliderExtents = new Vector2(stableExtent, stableExtent);
@@ -79,7 +79,7 @@ public class PracticePlayerMovement : HaiMonoBehaviour
         Move();
     }
 
-    private void ReadMovementInput()//vì update chạy theo từng frame hìnhnên tốc độ di chuyển sẽ tùy thuộc vào tốc độ máy tính ảnh 
+    private void ReadMovementInput()
     {
         float horizontalInput = Input.GetAxisRaw("Horizontal");
         float verticalInput = Input.GetAxisRaw("Vertical");
@@ -101,7 +101,7 @@ public class PracticePlayerMovement : HaiMonoBehaviour
             accelRate * Time.fixedDeltaTime
         );
 
-        // Xóa vận tốc dư từ va chạm vật lý (Dynamic RB2D, LinearDrag = 0) để không xung đột với MovePosition gây khựng
+        // Clear residual collision velocity (Dynamic RB2D, drag = 0) so MovePosition stays crisp.
         playerRigidbody.velocity = Vector2.zero;
         playerRigidbody.angularVelocity = 0f;
 
@@ -163,7 +163,7 @@ public class PracticePlayerMovement : HaiMonoBehaviour
 
         if (!canMove)
         {
-            movementInput = Vector2.zero; // xóa input còn dư
+            movementInput = Vector2.zero;
             currentVelocity = Vector2.zero;
             if (playerRigidbody != null)
             {

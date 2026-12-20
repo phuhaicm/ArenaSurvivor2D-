@@ -97,8 +97,8 @@ public class PracticeAudioSettings : HaiMonoBehaviour
     }
 
     /// <summary>
-    /// Ghi âm lượng xuống PracticeSaveManager 1 lần khi người chơi đóng bảng Settings hoặc thoát ứng dụng,
-    /// tránh Disk I/O mỗi frame lúc kéo slider.
+    /// Flushes volume changes to PracticeSaveManager once when closing Settings or quitting,
+    /// avoiding disk I/O every frame while dragging sliders.
     /// </summary>
     public void FlushPendingSave()
     {
@@ -171,7 +171,7 @@ public class PracticeAudioSettings : HaiMonoBehaviour
         if (audioMixer == null)
         {
             Debug.LogError(
-                $"{name}: Audio Mixer đang null.",
+                $"{name}: AudioMixer reference is null.",
                 this
             );
 
@@ -192,7 +192,7 @@ public class PracticeAudioSettings : HaiMonoBehaviour
         if (!appliedSuccessfully)
         {
             Debug.LogWarning(
-                $"{name}: Không tìm thấy exposed parameter " +
+                $"{name}: Exposed AudioMixer parameter not found: " +
                 $"{parameterName}.",
                 this
             );
@@ -205,7 +205,7 @@ public class PracticeAudioSettings : HaiMonoBehaviour
     {
         if (linearVolume <= 0f)
         {
-            return -80f;// -80 là gần như là im lặng
+            return -80f;
         }
 
         float safeLinearVolume =
@@ -216,7 +216,7 @@ public class PracticeAudioSettings : HaiMonoBehaviour
 
         return Mathf.Log10(
             safeLinearVolume
-        ) * 20f;//đây là công thức tính decibel
+        ) * 20f;
     }
 
     private void NotifyAllVolumeChanged()

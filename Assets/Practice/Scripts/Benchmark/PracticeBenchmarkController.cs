@@ -57,7 +57,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
     private int currentTargetEntityCount;
     private float nextOverlayRefreshTime;
 
-    // Biến tích lũy đo đạc cho Tier hiện tại
+    // Per-tier sampling accumulators
     private int tierSampledFrames;
     private float tierAccumulatedTime;
     private float tierMinFps = float.MaxValue;
@@ -68,13 +68,13 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
     private int tierPeakXpOrbs;
     private int tierStartGcCount;
 
-    // Biến theo dõi Soak Test
+    // Soak test tracking state
     private float soakElapsedTime;
     private float soakStartMemoryMb;
     private float soakPeakMemoryMb;
     private int soakStartGcCount;
 
-    // Biến FPS hiển thị tức thời trên Overlay
+    // Live overlay FPS metrics
     private int overlayFrameCounter;
     private float overlayTimeAccumulator;
     private float currentLiveFps = 60f;
@@ -94,7 +94,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         base.Awake();
 
 #if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-        // Cô lập hoàn toàn công cụ Benchmark khỏi bản Release Build chính thức
+        // Disable the benchmark harness completely in release builds.
         if (benchmarkOverlayText != null)
         {
             benchmarkOverlayText.gameObject.SetActive(false);
@@ -280,8 +280,8 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         RefreshOverlayText();
 
         Debug.Log(
-            $"[Benchmark] Bắt đầu Stress Test mốc {currentTargetEntityCount} thực thể. " +
-            "Bấm F6 để lưu kết quả vào BENCHMARK_REPORT.md hoặc F8 để dọn sạch.",
+            $"[Benchmark] Started stress test at {currentTargetEntityCount} entities. " +
+            "Press F6 to export BENCHMARK_REPORT.md or F8 to stop and clear.",
             this
         );
     }
@@ -345,7 +345,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         tierSampledFrames++;
         tierAccumulatedTime += dt;
 
-        // Bỏ qua 10 frame đầu tiên lúc vừa bơm thực thể để số đo Min/Max FPS phản ánh trạng thái ổn định
+        // Skip the first 10 warm-up frames so Min/Max FPS reflects steady-state load.
         if (tierSampledFrames > 10)
         {
             if (instantFps < tierMinFps) tierMinFps = instantFps;
@@ -418,7 +418,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
             isSoakTestActive = false;
             CommitCurrentTierSampleIfActive();
             ExportBenchmarkReportToMarkdown();
-            Debug.Log("[Benchmark] Đã dừng Soak Test và xuất báo cáo.", this);
+            Debug.Log("[Benchmark] Stopped soak test and exported report.", this);
             return;
         }
 
@@ -434,7 +434,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         }
 
         Debug.Log(
-            $"[Benchmark] Bắt đầu Soak Test ({soakTestDuration:F0}s) ở tải {currentTargetEntityCount} thực thể.",
+            $"[Benchmark] Started soak test ({soakTestDuration:F0}s) at {currentTargetEntityCount} entities.",
             this
         );
     }
@@ -453,7 +453,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
             isSoakTestActive = false;
             CommitCurrentTierSampleIfActive();
             ExportBenchmarkReportToMarkdown();
-            Debug.Log("[Benchmark] Hoàn tất Soak Test tự động! Đã xuất BENCHMARK_REPORT.md.", this);
+            Debug.Log("[Benchmark] Soak test completed. Exported BENCHMARK_REPORT.md.", this);
         }
     }
 
@@ -483,7 +483,7 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         }
 
         RefreshOverlayText();
-        Debug.Log("[Benchmark] Đã dừng Benchmark, thu hồi toàn bộ thực thể về Pool và khôi phục Spawner.", this);
+        Debug.Log("[Benchmark] Stopped benchmark, returned all entities to pools, and restored spawner.", this);
     }
 
     private int CountActiveChildren(Transform container)
@@ -571,40 +571,40 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         if (recordedResults.Count == 0)
         {
             Debug.LogWarning(
-                "[Benchmark] Chưa có mốc Stress Test nào được đo trong phiên này. Hãy bấm F1-F5 để đo thực tế trước khi xuất báo cáo.",
+                "[Benchmark] No stress test tiers recorded in this session. Press F1-F5 to sample before exporting.",
                 this
             );
         }
 
         StringBuilder md = new StringBuilder(4096);
-        md.AppendLine("# BÁO CÁO HIỆU NĂNG & STRESS TEST (BENCHMARK REPORT)");
+        md.AppendLine("# PERFORMANCE & STRESS TEST BENCHMARK REPORT");
         md.AppendLine();
-        md.AppendLine("## 1. Thông tin Môi trường & Phần cứng Kiểm thử (Test Environment)");
-        md.AppendLine($"- **Thời điểm xuất báo cáo:** `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`");
-        md.AppendLine($"- **Hệ điều hành:** `{SystemInfo.operatingSystem}`");
-        md.AppendLine($"- **CPU:** `{SystemInfo.processorType}` ({SystemInfo.processorCount} luồng logic)");
+        md.AppendLine("## 1. Test Environment");
+        md.AppendLine($"- **Timestamp:** `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`");
+        md.AppendLine($"- **OS:** `{SystemInfo.operatingSystem}`");
+        md.AppendLine($"- **CPU:** `{SystemInfo.processorType}` ({SystemInfo.processorCount} logical cores)");
         md.AppendLine($"- **GPU:** `{SystemInfo.graphicsDeviceName}` ({SystemInfo.graphicsMemorySize} MB VRAM)");
-        md.AppendLine($"- **RAM Hệ thống:** `{SystemInfo.systemMemorySize} MB`");
-        md.AppendLine($"- **Phiên bản Unity:** `{Application.unityVersion}`");
+        md.AppendLine($"- **System RAM:** `{SystemInfo.systemMemorySize} MB`");
+        md.AppendLine($"- **Unity Version:** `{Application.unityVersion}`");
         md.AppendLine();
 
-        md.AppendLine("## 2. So sánh Kiến trúc Trước và Sau Tối ưu (Before vs. After Architecture)");
-        md.AppendLine("| Hạng mục Kỹ thuật | Trước Tối ưu (Baseline Prototype) | Sau Tối ưu (Production Architecture) | Tác động Hiệu năng |");
+        md.AppendLine("## 2. Before vs. After Optimization Summary");
+        md.AppendLine("| Subsystem | Baseline Prototype | Optimized Architecture | Performance Impact |");
         md.AppendLine("| :--- | :--- | :--- | :--- |");
-        md.AppendLine("| **Tìm mục tiêu (`Targeting`)** | `FindObjectsOfType` / Quét toàn Scene $O(N)$ + `Vector2.Distance` (`Sqrt`) | `PracticeTargetRegistry` (Swap-and-Pop $O(1)$) + `sqrMagnitude` + Cache `0.08s` | **0 B GC Alloc**, giảm >90% CPU Main Thread khi đông quái |");
-        md.AppendLine("| **Quản lý Vòng đời Thực thể** | `Instantiate` & `Destroy` trực tiếp cho Đạn, Quái, Hạt XP, Damage Text | `PracticeObjectPoolManager` (`Queue<T>` $O(1)$ + Prewarm đầu trận + `IPracticePoolable`) | Xóa bỏ hoàn toàn hiện tượng giật khung hình (GC Spike) khi xả đạn |");
-        md.AppendLine("| **Cập nhật UI & HUD** | Nối chuỗi `$\"...\"` mỗi frame trong `Update()` | Event-Driven (`C# Action`) + Dirty-Flag Caching (`lastDisplayedSecond`, `cachedStats`) | **0 B GC Alloc/frame** ở trạng thái tĩnh, không phải rebuild TMP Mesh thừa |");
-        md.AppendLine("| **Lưu trữ Dữ liệu (`Save I/O`)** | Ghi `PlayerPrefs.Save()` trực tiếp mỗi lần điểm tăng vượt kỷ lục | Cập nhật trên RAM trong trận + Atomic JSON Save (`.tmp` -> `.bak` -> `.json`) cuối trận | Loại bỏ 100% độ trễ Disk I/O trong lúc giao chiến |");
-        md.AppendLine("| **Âm thanh (`Audio Voice Budget`)** | Phát `PlayOneShot` không giới hạn khi nhiều quái chết cùng lúc | `PracticeAudioManager` giới hạn `minSfxRepeatInterval = 0.045s` theo từng `AudioClip` | Chống vỡ tiếng (Audio Clipping) và tiết kiệm kênh trộn âm (Audio Voices) |");
+        md.AppendLine("| **Targeting** | `FindObjectsOfType` O(N) scan + `Vector2.Distance` (`Sqrt`) | `PracticeTargetRegistry` (O(1) Swap-and-Pop) + `sqrMagnitude` + `0.08s` cache | 0 B GC alloc, major main-thread reduction under dense waves |");
+        md.AppendLine("| **Entity Lifecycle** | Direct `Instantiate` & `Destroy` for bullets, enemies, XP orbs, damage text | `PracticeObjectPoolManager` (O(1) `Queue<PracticePooledObject>` + prewarm + `IPracticePoolable`) | Eliminates GC spikes during intense combat |");
+        md.AppendLine("| **HUD & UI** | Per-frame string concatenation in `Update()` | Event-driven (`C# Action`) + dirty-flag caching (`lastDisplayedSecond`, `cachedStats`) | 0 B GC alloc/frame at steady state; avoids redundant TMP mesh rebuilds |");
+        md.AppendLine("| **Save I/O** | Direct `PlayerPrefs.Save()` on every score increase | In-memory updates during combat + atomic JSON save (`.tmp` -> `.bak` -> `.json`) on run end | Eliminates mid-combat disk I/O stalls |");
+        md.AppendLine("| **Audio Voice Budget** | Unbounded `PlayOneShot` on simultaneous enemy deaths | `PracticeAudioManager` per-clip cooldown (`minSfxRepeatInterval = 0.045s`) | Prevents clipping and preserves audio voices |");
         md.AppendLine();
 
-        md.AppendLine("## 3. Kết quả Stress Test theo 5 Mốc Tải Thực thể (Entity Load Tiers)");
-        md.AppendLine("| Mốc Tải (Target) | Thực thể Đỉnh (Peak) | Quái (Enemies) | Đạn (Projectiles) | Hạt XP (Orbs) | FPS Trung bình | FPS Thấp nhất (Min) | Frame Time (ms) | Bộ nhớ Phân bổ (MB) | GC Gen-0 Delta |");
+        md.AppendLine("## 3. Entity Load Tiers");
+        md.AppendLine("| Target | Peak Entities | Enemies | Projectiles | XP Orbs | Avg FPS | Min FPS | Frame Time (ms) | Allocated Memory (MB) | GC Gen-0 Delta |");
         md.AppendLine("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
 
         if (recordedResults.Count == 0)
         {
-            md.AppendLine("| *(Chưa đo mốc tải nào trong phiên này)* | - | - | - | - | - | - | - | - | - |");
+            md.AppendLine("| *(No tiers recorded in this session)* | - | - | - | - | - | - | - | - | - |");
         }
         else
         {
@@ -618,12 +618,12 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         }
 
         md.AppendLine();
-        md.AppendLine("## 4. Đánh giá Độ ổn định Bộ nhớ Dài hạn (Soak Test & Leak Verification)");
+        md.AppendLine("## 4. Soak Test & Memory Stability");
         float currentMemMb = Profiler.GetTotalAllocatedMemoryLong() / (1024f * 1024f);
         int currentGc = GC.CollectionCount(0);
-        md.AppendLine($"- **Bộ nhớ cấp phát hiện tại (Total Allocated Memory):** `{currentMemMb:F2} MB`");
-        md.AppendLine($"- **Tổng số lần thu gom rác (GC Gen-0 Count):** `{currentGc}`");
-        md.AppendLine("- **Kiểm chứng Object Pool & Event Symmetry:** Toàn bộ thực thể (`Enemy`, `PlayerBullet`, `BossProjectile`, `XPOrb`, `FloatingDamageText`) đều thực thi `IPracticePoolable`, tự động hủy đăng ký sự kiện trong `OnDisable` và khôi phục trạng thái gốc (`ResetRuntimeState`), không phát sinh rò rỉ bộ nhớ (Memory Leak) hay nhân đôi sự kiện sau nhiều chu kỳ tái sử dụng.");
+        md.AppendLine($"- **Total Allocated Memory:** `{currentMemMb:F2} MB`");
+        md.AppendLine($"- **GC Gen-0 Collection Count:** `{currentGc}`");
+        md.AppendLine("- **Pooling & Event Symmetry:** Pooled entities (`Enemy`, `PlayerBullet`, `BossProjectile`, `XPOrb`, `FloatingDamageText`) implement `IPracticePoolable`, unsubscribe cleanly in `OnDisable`, and reset transient state in `ResetRuntimeState`.");
 
         string projectRootPath = Path.GetFullPath(
             Path.Combine(Application.dataPath, "..", "BENCHMARK_REPORT.md")
@@ -633,13 +633,13 @@ public class PracticeBenchmarkController : HaiMonoBehaviour
         {
             File.WriteAllText(projectRootPath, md.ToString(), Encoding.UTF8);
             Debug.Log(
-                $"<color=#4CAF50><b>[Benchmark] Đã xuất báo cáo thành công tại:</b></color> {projectRootPath}",
+                $"<color=#4CAF50><b>[Benchmark] Exported report to:</b></color> {projectRootPath}",
                 this
             );
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[Benchmark] Lỗi khi ghi BENCHMARK_REPORT.md: {ex.Message}", this);
+            Debug.LogError($"[Benchmark] Failed to write BENCHMARK_REPORT.md: {ex.Message}", this);
         }
 
         return projectRootPath;

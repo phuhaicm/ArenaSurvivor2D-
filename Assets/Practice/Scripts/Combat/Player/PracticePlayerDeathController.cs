@@ -32,7 +32,7 @@ public class PracticePlayerDeathController : HaiMonoBehaviour
     {
         if(rigibody2D != null) return;
 
-        rigibody2D = GetComponent<Rigidbody2D>();//dùng getcomponent thay vì dùng firstfind vì dead controller thuộc về 1 player cụ thể
+        rigibody2D = GetComponent<Rigidbody2D>();
     }
     protected override void OnEnable()
     {
@@ -68,7 +68,7 @@ public class PracticePlayerDeathController : HaiMonoBehaviour
         foreach(Behaviour behaviour in behavioursToDisable)
         {
             if(behaviour == null) return;
-            if(behaviour == this) return;//this ở đây chính là component deadcontroller thêm dòng này để chặn lỗi tự thêm chính mình
+            if(behaviour == this) return;
 
             behaviour.enabled = enabledState;
         }
@@ -77,7 +77,7 @@ public class PracticePlayerDeathController : HaiMonoBehaviour
     {
         if(rigibody2D == null) return;
 
-        rigibody2D.velocity = Vector2.zero;//bản này dùng velocity chứ ko dùng linearVelocity
+        rigibody2D.velocity = Vector2.zero;
         rigibody2D.angularVelocity = 0f;
     }
 } 

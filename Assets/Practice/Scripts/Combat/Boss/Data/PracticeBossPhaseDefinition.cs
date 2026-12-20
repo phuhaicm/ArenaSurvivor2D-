@@ -15,17 +15,17 @@ public class PracticeBossPhaseDefinition : ScriptableObject
     private string phaseName = "Phase 1";
 
     [Header("Condition & Modifiers")]
-    [Tooltip("Ngưỡng máu tối đa để kích hoạt Phase này (dùng khi tắt chế độ Multi-Bar).")]
+    [Tooltip("Normalized health threshold to trigger this phase (used when Multi-Bar mode is disabled).")]
     [Range(0.05f, 1f)]
     [SerializeField]
     private float healthThreshold = 1f;
 
-    [Tooltip("Hệ số nhân máu tối đa của Boss khi bước vào Phase này (ví dụ Phase 1 = 1.0, Phase 2 = 1.4).")]
+    [Tooltip("Max health multiplier applied when entering this phase (e.g. Phase 1 = 1.0, Phase 2 = 1.4).")]
     [Min(0.2f)]
     [SerializeField]
     private float phaseHealthMultiplier = 1f;
 
-    [Tooltip("Hệ số nhân thời gian hồi chiêu (ví dụ 0.75 giúp Boss bắn nhanh hơn 25%).")]
+    [Tooltip("Attack cooldown multiplier (e.g. 0.75 makes the boss fire 25% faster).")]
     [Min(0.1f)]
     [SerializeField]
     private float cooldownMultiplier = 1f;

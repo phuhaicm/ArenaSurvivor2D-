@@ -51,11 +51,11 @@ public class PracticeBossAttackDefinition : ScriptableObject
     private float projectileLifetime = 5f;
 
     [Header("Pattern Parameters")]
-    [Tooltip("Góc lệch ban đầu (dùng cho Radial Burst hoặc xoay lệch góc bắn).")]
+    [Tooltip("Initial angle offset in degrees (used for Radial Burst or rotated firing patterns).")]
     [SerializeField]
     private float startingAngleOffset = 0f;
 
-    [Tooltip("Độ mở của hình quạt tính bằng độ (dùng cho Aimed Spread, ví dụ 45 độ).")]
+    [Tooltip("Spread cone width in degrees (used for Aimed Spread, e.g. 45 degrees).")]
     [Range(0f, 360f)]
     [SerializeField]
     private float spreadAngle = 45f;

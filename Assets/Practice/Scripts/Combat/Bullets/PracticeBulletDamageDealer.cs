@@ -9,7 +9,7 @@ public class PracticeBulletDamageDealer : HaiMonoBehaviour, IPracticePoolable
     [SerializeField]
     protected Collider2D bulletCollider;
 
-    private bool hasDealtDamage;//chặn lỗi 1 viên đạn xuyên 2 con quái
+    private bool hasDealtDamage;
 
     protected override void LoadComponents()
     {
@@ -64,9 +64,8 @@ public class PracticeBulletDamageDealer : HaiMonoBehaviour, IPracticePoolable
 
         if (bulletCollider != null)
         {
+            // Disable collider immediately alongside hasDealtDamage to prevent double-hits on overlapping enemies.
             bulletCollider.enabled = false;
-            //phải có cái này và hasDealtDamage bởi vì nếu 2 con quái đứng sát nhau khi viên đạn chạm vào ranh giới
-            // sẽ kích hoạt 2 lần liên tiếp sinh ra đạn ma
         }
 
         damageable.TakeDamage(damageAmount);

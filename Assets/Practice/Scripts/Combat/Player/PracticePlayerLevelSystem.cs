@@ -12,7 +12,7 @@ public class PracticePlayerLevelSystem : HaiMonoBehaviour
     [SerializeField] protected float currentLevel;
     [SerializeField] protected float experienceToNextLevel;
     public event Action<float, float> ExperienceChanged;
-    public event Action<float> LevelChanged; // event thông báo lên cấp    
+    public event Action<float> LevelChanged;
     public float CurrentLevel => currentLevel;
     public float CurrentExperience => currentExperience;
     public float ExperienceToNextLevel => experienceToNextLevel;
@@ -94,9 +94,9 @@ public class PracticePlayerLevelSystem : HaiMonoBehaviour
         experienceToNextLevel += experienceMultiplier;
 
 #if UNITY_EDITOR
-        Debug.Log($"Level Up! Current Level: " + $"{currentLevel}", gameObject);// gameOjbect là trỏ toàn bộ player còn this là chỉ riêng 1 componet thôi log này muốn thông báo cho player nên dùng gameObject
+        Debug.Log($"Level Up! Current Level: " + $"{currentLevel}", gameObject);
 #endif
-        LevelChanged?.Invoke(currentLevel);//phát tbao player vừa lên cấp 
+        LevelChanged?.Invoke(currentLevel);
     }
     protected virtual void PublishCurrentProgress()
     {

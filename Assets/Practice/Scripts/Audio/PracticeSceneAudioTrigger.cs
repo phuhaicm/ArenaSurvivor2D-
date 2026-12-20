@@ -100,7 +100,7 @@ public class PracticeSceneAudioTrigger : HaiMonoBehaviour
         }
         else if (newPhase == PracticeRunPhase.Survival && hasTriggeredBossMusic)
         {
-            // Quay lại nhạc nền Survival ở Wave 2 sau khi hạ Mid-Boss và mở khóa cảnh báo cho Final Boss
+            // Resume gameplay BGM for Wave 2 after defeating the Mid-Boss and re-arm the Final Boss music trigger.
             hasTriggeredBossMusic = false;
             PracticeAudioManager.Instance?.PlayGameplayMusic();
         }

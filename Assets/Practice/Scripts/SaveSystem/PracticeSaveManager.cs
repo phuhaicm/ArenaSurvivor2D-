@@ -99,7 +99,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         if (TryReadAndValidateJsonString(PlayerPrefs.GetString(WebGlBackupSaveKey, string.Empty), out PracticeSaveData webBackupData))
         {
             Debug.LogWarning(
-                "[PracticeSaveManager] Dữ liệu WebGL chính bị hỏng. Đã khôi phục từ bản Backup!"
+                "[PracticeSaveManager] Primary WebGL save data is corrupted. Recovered from backup."
             );
             currentSaveData = MigrateSaveDataIfNeeded(webBackupData);
             SaveToDisk();
@@ -125,7 +125,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         if (TryReadAndValidateJsonFile(BackupSaveFilePath, out PracticeSaveData backupData))
         {
             Debug.LogWarning(
-                "[PracticeSaveManager] File save chính bị hỏng hoặc thiếu. Đã tự động khôi phục từ file Backup (.bak)!"
+                "[PracticeSaveManager] Primary save file is missing or corrupted. Recovered from backup (.bak)."
             );
 
             currentSaveData = MigrateSaveDataIfNeeded(backupData);
@@ -159,7 +159,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
             string json = JsonUtility.ToJson(currentSaveData, prettyPrintJson);
             if (string.IsNullOrWhiteSpace(json))
             {
-                Debug.LogError("[PracticeSaveManager] Chuỗi JSON rỗng, hủy thao tác lưu.");
+                Debug.LogError("[PracticeSaveManager] Serialized JSON is empty; aborting save.");
                 return false;
             }
 
@@ -188,7 +188,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
             FileInfo tempInfo = new FileInfo(TempSaveFilePath);
             if (!tempInfo.Exists || tempInfo.Length == 0)
             {
-                Debug.LogError("[PracticeSaveManager] Không thể ghi file tạm (.tmp).");
+                Debug.LogError("[PracticeSaveManager] Failed to write temporary save file (.tmp).");
                 return false;
             }
 
@@ -208,7 +208,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[PracticeSaveManager] Lỗi khi ghi dữ liệu JSON: {ex.Message}");
+            Debug.LogError($"[PracticeSaveManager] Failed to write save JSON: {ex.Message}");
             return false;
         }
     }
@@ -311,7 +311,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[PracticeSaveManager] File '{path}' không hợp lệ: {ex.Message}");
+            Debug.LogWarning($"[PracticeSaveManager] Invalid save file '{path}': {ex.Message}");
             loadedData = null;
             return false;
         }
@@ -340,7 +340,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[PracticeSaveManager] Chuỗi JSON không hợp lệ: {ex.Message}");
+            Debug.LogWarning($"[PracticeSaveManager] Invalid save JSON payload: {ex.Message}");
             loadedData = null;
             return false;
         }

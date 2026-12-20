@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PracticeXPDropOnDeath : HaiMonoBehaviour
 {
-    // Lưu đệm Container ở cấp static để tránh gọi GameObject.Find("RuntimeXPOrbs") hàng trăm lần khi sinh quái
+    // Cache the container Transform statically to avoid repeated GameObject.Find calls on pool expansion.
     private static Transform cachedXpOrbContainer;
 
     [Header("References")]
@@ -16,11 +16,11 @@ public class PracticeXPDropOnDeath : HaiMonoBehaviour
     protected Transform xpOrbContainer;
 
     [Header("Burst Drop Settings (Elite / Boss)")]
-    [Tooltip("Số lượng hạt XP văng ra khi chết (Quái thường = 1, Quái Elite = 8-12).")]
+    [Tooltip("Number of XP orbs dropped on death (Regular = 1, Elite = 8-12).")]
     [SerializeField, Min(1)]
     protected int dropCount = 1;
 
-    [Tooltip("Bán kính văng tỏa tròn của chùm hạt XP khi dropCount > 1.")]
+    [Tooltip("Scatter radius for multi-orb XP bursts when dropCount > 1.")]
     [SerializeField, Min(0f)]
     protected float burstScatterRadius = 1.15f;
 
@@ -108,7 +108,7 @@ public class PracticeXPDropOnDeath : HaiMonoBehaviour
 
         Vector3 centerPosition = transform.position;
 
-        // Trường hợp 1: Quái thường chỉ rơi 1 hạt duy nhất -> Sinh ngay tại tâm (0 tính toán phụ)
+        // Single orb drop: spawn directly at enemy position.
         if (dropCount <= 1 || burstScatterRadius <= 0.01f)
         {
             PracticeObjectPoolManager.SpawnOrInstantiate(
@@ -120,7 +120,7 @@ public class PracticeXPDropOnDeath : HaiMonoBehaviour
             return;
         }
 
-        // Trường hợp 2: Quái Tinh Anh (Elite) hoặc Mid-Boss -> Nổ ra chùm hạt XP tỏa tròn 360 độ
+        // Burst drop (Elite / Boss): scatter orbs in a 360-degree ring.
         float angleStep = 360f / dropCount;
         float randomStartAngle = Random.Range(0f, 360f);
 
@@ -129,8 +129,7 @@ public class PracticeXPDropOnDeath : HaiMonoBehaviour
             float angleDeg = randomStartAngle + (angleStep * i);
             float angleRad = angleDeg * Mathf.Deg2Rad;
 
-            // Khoảng cách ngẫu nhiên từ 35% đến 100% bán kính để chùm hạt nhìn tự nhiên không bị cứng nhắc
-            float distance = Random.Range(burstScatterRadius * 0.35f, burstScatterRadius);//chia đều xp rơi
+            float distance = Random.Range(burstScatterRadius * 0.35f, burstScatterRadius);
             Vector3 offset = new Vector3(
                 Mathf.Cos(angleRad) * distance,
                 Mathf.Sin(angleRad) * distance,

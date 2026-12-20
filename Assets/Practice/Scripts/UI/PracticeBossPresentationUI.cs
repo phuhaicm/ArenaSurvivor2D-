@@ -316,7 +316,7 @@ public class PracticeBossPresentationUI : HaiMonoBehaviour
         if (activeBossAttackController == null)
         {
             Debug.LogWarning(
-                $"{name}: Active Boss không có " +
+                $"{name}: Active Boss is missing " +
                 $"{nameof(PracticeBossAttackController)}.",
                 bossHealth
             );

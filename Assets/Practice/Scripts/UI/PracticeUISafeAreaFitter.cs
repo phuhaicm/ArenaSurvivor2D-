@@ -1,7 +1,8 @@
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]
-public class PracticeUISafeAreaFitter : HaiMonoBehaviour//Script này tự động tính toán Screen.safeArea và quy đổi sang hệ tọa độ chuẩn hóa (0..1) của RectTransform.anchorMin và anchorMax, giúp HUD thích ứng tức thì khi người chơi đổi độ phân giải hay co kéo cửa sổ
+// Maps Screen.safeArea onto normalized RectTransform anchors so the HUD adapts to resizes and notched screens.
+public class PracticeUISafeAreaFitter : HaiMonoBehaviour
 {
     [Header("References")]
     [SerializeField]

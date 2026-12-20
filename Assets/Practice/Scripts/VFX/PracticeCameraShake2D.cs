@@ -162,7 +162,7 @@ public class PracticeCameraShake2D : HaiMonoBehaviour
             ? Mathf.Clamp01(remainingShakeTime / currentShakeDuration)
             : 0f;
 
-        // Giảm chấn bậc hai (Quadratic Damping) giúp chấn động mạnh lúc đầu và êm dần về cuối
+        // Quadratic falloff gives a punchy initial hit that eases out smoothly.
         float dampedMagnitude = currentShakeMagnitude * (normalizedRemaining * normalizedRemaining);
         float timeCursor = Time.time * shakeFrequency;
 
@@ -183,7 +183,7 @@ public class PracticeCameraShake2D : HaiMonoBehaviour
 
         float clampedIntensity = Mathf.Min(maxShakeOffset, intensity);
 
-        // Nếu đang có một chấn động mạnh hơn chưa kết thúc thì ưu tiên giữ chấn động mạnh hơn
+        // Keep the stronger shake active when a weaker one overlaps it.
         if (remainingShakeTime > 0f && clampedIntensity < currentShakeMagnitude)
         {
             return;

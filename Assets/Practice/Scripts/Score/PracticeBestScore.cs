@@ -126,7 +126,7 @@ public class PracticeBestScore : HaiMonoBehaviour
             return;
         }
 
-        // Trong lúc đang chiến đấu: chỉ cập nhật kỷ lục trên RAM và phát sự kiện cho HUD (0 Disk I/O)
+        // During active gameplay, update the best score in RAM only (zero disk I/O).
         bestScore = finalScore;
         hasUnsavedBestScore = true;
 

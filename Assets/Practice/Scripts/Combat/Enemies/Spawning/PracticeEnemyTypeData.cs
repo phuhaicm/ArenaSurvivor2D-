@@ -9,7 +9,7 @@ public class PracticeEnemyTypeData : ScriptableObject {
     [Header("Identity")]
     [SerializeField] private string enemyTypeName = "New Enemy Type";
     [Header("Prefab")]
-    [SerializeField] private PracticeEnemyHealth enemyPrefab;//prefab tương ứng với loại enemy như fast tank normal
+    [SerializeField] private PracticeEnemyHealth enemyPrefab;
     [Header("Unlock Requirement")]
     [SerializeField, Min(1)] private int unlockDifficultyLevel = 1;
     [Header("Weight")]

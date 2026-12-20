@@ -110,7 +110,7 @@ public class PracticeStatisticsSaveData
 }
 
 [Serializable]
-public class PracticeSettingsSaveData//chứa đầy đủ 9 chỉ số thống kê trọn đời
+public class PracticeSettingsSaveData
 {
     public float masterVolume = 1f;
     public float musicVolume = 0.8f;

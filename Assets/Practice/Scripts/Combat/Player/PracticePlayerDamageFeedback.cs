@@ -96,6 +96,6 @@ public class PracticePlayerDamageFeedback
         flashFeedback?.PlayFlash();
         PracticeCameraShake2D.Instance?.Shake(hitShakeIntensity, hitShakeDuration);
         PracticeVFXManager.Instance?.SpawnPlayerHitBurst(transform.position);
-        // SFX trúng đòn của Player được phát tập trung tại PracticePlayerAudioFeedback để tránh phát trùng 2 lần.
+        // Player hit SFX is played centrally in PracticePlayerAudioFeedback to avoid duplicate triggers.
     }
 }

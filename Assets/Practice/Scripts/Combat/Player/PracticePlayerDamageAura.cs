@@ -148,7 +148,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
         ringLineRenderer.sortingLayerName = "VFX";
         ringLineRenderer.sortingOrder = 10;
 
-        // Sử dụng shader Sprites/Default có sẵn của Unity để hiển thị màu sắc trong suốt đẹp mắt
+        // Fallback to Unity's built-in Sprites/Default shader for alpha-blended aura rendering.
         if (ringLineRenderer.sharedMaterial == null)
         {
             Shader defaultSpriteShader = Shader.Find("Sprites/Default");
@@ -184,7 +184,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
         float pulseOffset = Mathf.Sin(Time.time * pulseSpeed) * radiusPulseAmplitude;
         float animatedRadius = Mathf.Max(0.2f, auraRadius + pulseOffset);
 
-        // Luôn cập nhật viền điện plasma mỗi frame để sóng điện rung rinh
+        // Refresh plasma wave vertices each frame for continuous animated edge distortion.
         if (ringLineRenderer != null && ringLineRenderer.enabled)
         {
             UpdateCircleVertices(animatedRadius);
@@ -192,7 +192,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
 
         float baseDiameter = spriteBaseUnitDiameter > 0.05f ? spriteBaseUnitDiameter : 1f;
 
-        // Vòng ngoài quay theo chiều kim đồng hồ
+        // Rotate outer ring clockwise.
         if (outerRingRenderer != null && outerRingRenderer.enabled)
         {
             outerRingRenderer.transform.Rotate(0f, 0f, -outerRotationSpeed * Time.deltaTime);
@@ -200,7 +200,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
             outerRingRenderer.transform.localScale = new Vector3(outerDiameter, outerDiameter, 1f);
         }
 
-        // Vòng trong quay ngược chiều và nhấp nháy nhịp thở năng lượng
+        // Rotate inner ring counter-clockwise with a subtle alpha pulse.
         if (innerRingRenderer != null && innerRingRenderer.enabled)
         {
             innerRingRenderer.transform.Rotate(0f, 0f, innerRotationSpeed * Time.deltaTime);
@@ -237,7 +237,7 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
 
             if (enablePlasmaWave)
             {
-                // Sóng điện tích plasma đa hài biến thiên liên tục, tạo viền điện giật sống động
+                // Dual-harmonic wave noise for a live electric plasma edge.
                 float ripple = Mathf.Sin(angle * waveFrequency + time * waveSpeed) * waveAmplitude
                              + Mathf.Cos(angle * (waveFrequency * 2f) - time * (waveSpeed * 1.4f)) * (waveAmplitude * 0.5f);
                 r += ripple;
@@ -260,11 +260,11 @@ public class PracticePlayerDamageAura : HaiMonoBehaviour
             return;
         }
 
-        IReadOnlyList<PracticeEnemyHealth> activeTargets = PracticeTargetRegistry.ActiveTargets;//dùng để giảm chi phí CPU gần như bằng 0
+        IReadOnlyList<PracticeEnemyHealth> activeTargets = PracticeTargetRegistry.ActiveTargets;
         Vector2 origin = transform.position;
         float radiusSqr = auraRadius * auraRadius;
 
-        // Duyệt ngược từ cuối danh sách về đầu vì quái trúng sát thương Aura có thể chết ngay và tự rút tên khỏi Registry
+        // Iterate backward because aura damage can kill targets and immediately unregister them.
         for (int i = activeTargets.Count - 1; i >= 0; i--)
         {
             if (i >= activeTargets.Count)

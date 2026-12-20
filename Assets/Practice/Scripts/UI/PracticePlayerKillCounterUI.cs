@@ -75,7 +75,7 @@ public class PracticeKillCounterUI : HaiMonoBehaviour
         killCounter.KillCountEnded +=
             HandleKillCountingEnded;
 
-        // Đồng bộ dữ liệu hiện tại ngay sau khi subscribe.
+        // Sync immediately with the current kill count on subscribe.
         HandleKillCountChanged(
             killCounter.CurrentKills
         );

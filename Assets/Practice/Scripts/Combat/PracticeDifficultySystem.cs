@@ -144,7 +144,7 @@ public class PracticeDifficultySystem : HaiMonoBehaviour
         if (minimunSpawnInterval > initialSpawnInterval)
         {
             Debug.LogWarning(
-                $"{name}: Minimum Spawn Interval không nên lớn hơn Initial Spawn Interval.",
+                $"{name}: Minimum Spawn Interval should not exceed Initial Spawn Interval.",
                 this
             );
         }
@@ -152,7 +152,7 @@ public class PracticeDifficultySystem : HaiMonoBehaviour
         if (maximunAliveEnemies < initialMaxAliveEnemies)
         {
             Debug.LogWarning(
-                $"{name}: Maximum Alive Enemies không nên nhỏ hơn Initial Alive Enemies.",
+                $"{name}: Maximum Alive Enemies should not be less than Initial Alive Enemies.",
                 this
             );
         }

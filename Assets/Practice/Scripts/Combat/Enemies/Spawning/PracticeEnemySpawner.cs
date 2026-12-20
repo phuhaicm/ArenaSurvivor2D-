@@ -9,7 +9,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 {
     [Header("Enemy Type Reference")]
     [SerializeField] private PracticeEnemyTypeData[] enemyTypes;
-    [Tooltip("Prefab Quái Tinh Anh (Elite) to khỏe và nổ ra mưa hạt XP. Nếu để trống sẽ tự lấy quái cuối mảng enemyTypes.")]
+    [Tooltip("Elite enemy prefab that drops an XP burst. Falls back to the last entry in enemyTypes if unassigned.")]
     [SerializeField] private PracticeEnemyHealth eliteEnemyPrefab;
     private readonly List<PracticeEnemyTypeData> availableEnemyTypes = new();
     private int currentDifficultyLevel = 1;
@@ -77,7 +77,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     private void Update()
     {
         if (!canSpawn) return;
-        if (spawnBatchCoroutine != null) return;//đợt cũ chưa xong nên chưa qua đợt mới
+        if (spawnBatchCoroutine != null) return;
         if (Time.time < nextSpawnTime) return;
 
         RemoveDestroyedEnemies();
@@ -179,8 +179,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
     private void HandleRunPhaseChanged(PracticeRunPhase newPhase)
     {
-        // Chỉ cho phép sinh quái thường khi đang ở pha Survival.
-        // Khi bước sang BossFight hoặc Completed, tự động khóa Spawner và ngắt Coroutine ngay lập tức.
+        // Only spawn regular waves during Survival; halt spawning during BossFight and Completed phases.
         SetSpawningEnabled(newPhase == PracticeRunPhase.Survival);
     }
 
@@ -372,13 +371,13 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
     protected void HandleEnemyDied()
     {
-        // SFX chết quái đã được phát tập trung trong PracticeEnemyHealth.Die() để tránh phát trùng 2 lần.
+        // Enemy death SFX is played centrally inside PracticeEnemyHealth.Die() to avoid duplicate triggers.
         EnemyDefeated?.Invoke();
     }
 
     private bool TrySpawnSingleEnemy()
     {
-        return SpawnEnemyInternal(false, out _);//cú pháp out_ vứt bỏ trong c# không cần nhận kết quả con quái vừa sinh
+        return SpawnEnemyInternal(false, out _);
     }
 
     public PracticeEnemyHealth SpawnBenchmarkEnemy()
@@ -455,7 +454,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
 
         if (prefabToSpawn == null && enemyTypes != null && enemyTypes.Length > 0)
         {
-            // Fallback an toàn: lấy loại quái mạnh nhất ở cuối danh sách (thường là Tank)
+            // Fallback to the strongest configured enemy type (typically the last entry).
             for (int i = enemyTypes.Length - 1; i >= 0; i--)
             {
                 if (enemyTypes[i] != null && enemyTypes[i].EnemyPrefab != null)
@@ -489,7 +488,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
             return null;
         }
 
-        // Nếu dùng tạm Prefab thường chưa chỉnh dropCount trên Inspector, tự động cấu hình nổ 10 hạt XP
+        // Ensure fallback enemies still drop an Elite XP burst when eliteEnemyPrefab is unassigned.
         PracticeXPDropOnDeath xpDrop = spawnedElite.GetComponent<PracticeXPDropOnDeath>();
         if (xpDrop != null && eliteEnemyPrefab == null)
         {
@@ -500,7 +499,7 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
         return spawnedElite;
     }
 
-    public int SpawnAmbushRing(int ringEnemyCount, float ringRadius = 7.5f)//lấy vị trí hiện tại của player
+    public int SpawnAmbushRing(int ringEnemyCount, float ringRadius = 7.5f)
     {
         if (!HasValidSpawnSetup() || playerTarget == null)
         {
@@ -669,19 +668,19 @@ public class PracticeEnemySpawner : HaiMonoBehaviour
     {
         if (enemyTypes == null || enemyTypes.Length == 0)
         {
-            Debug.LogError($"{name}: Chua duoc gan enemy type data.", this);
+            Debug.LogError($"{name}: Enemy type data is not assigned.", this);
             return false;
         }
 
         if (mainCamera == null)
         {
-            Debug.LogError($"{name}: chua co gan main Camera.", this);
+            Debug.LogError($"{name}: Main camera reference is not assigned.", this);
             return false;
         }
 
         if (playerTarget == null)
         {
-            Debug.LogError($"{name}: chua co gan player target.", this);
+            Debug.LogError($"{name}: Player target reference is not assigned.", this);
             return false;
         }
 

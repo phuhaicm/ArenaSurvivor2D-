@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PracticePlayerLevelSystemTests
 {
-    // Subclass test nhỏ gọn để thiết lập cấu hình rõ ràng và kích hoạt Awake/OnEnable trong EditMode
+    // Thin test subclass to configure protected fields and trigger Awake/OnEnable in EditMode.
     private sealed class TestablePlayerLevelSystem : PracticePlayerLevelSystem
     {
         public void InitializeForEditMode(int startLevel, float firstLevelXp, float xpStep)
@@ -57,7 +57,7 @@ public class PracticePlayerLevelSystemTests
         float reportedLevel = 0f;
         levelSystem.LevelChanged += newLevel => reportedLevel = newLevel;
 
-        // Mặc định: Lv1 cần 10 XP, mỗi cấp tăng thêm +5 XP -> Lv2 cần 15 XP
+        // Default progression: Lv1 requires 10 XP, +5 XP per level -> Lv2 requires 15 XP.
         playerExperience.AddExperience(10f);
 
         Assert.AreEqual(2f, levelSystem.CurrentLevel);
@@ -80,7 +80,7 @@ public class PracticePlayerLevelSystemTests
             lastReportedRequired = req;
         };
 
-        // Lv1->Lv2 cần 10, Lv2->Lv3 cần 15 => tổng 25 XP, dư 2 XP sang Lv3 (cần 20 XP)
+        // Lv1->Lv2 needs 10, Lv2->Lv3 needs 15 (25 total), leaving 2 XP toward Lv3 (20 required).
         playerExperience.AddExperience(27f);
 
         Assert.AreEqual(3f, levelSystem.CurrentLevel);

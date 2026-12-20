@@ -4,7 +4,7 @@ using UnityEngine;
 public class PracticeEnemyHealth : PracticeHealthBase, IPracticePoolable
 {
     [Header("Target Classification")]
-    [Tooltip("Tick chọn trên Prefab của Final Boss để súng ưu tiên khóa mục tiêu vào Boss.")]
+    [Tooltip("Enable on boss prefabs so auto-targeting prioritizes them over regular enemies.")]
     [SerializeField]
     private bool isBossTarget;
 
@@ -19,7 +19,7 @@ public class PracticeEnemyHealth : PracticeHealthBase, IPracticePoolable
     private bool hasCachedBaseMaxHealth;
     private bool isInvulnerable;
 
-    // Cho phép BossAttackController chặn cái chết khi Boss vẫn còn Phase máu tiếp theo
+    // Allows PracticeBossAttackController to intercept lethal hits when more boss phases remain.
     public Func<bool> LethalDamageInterceptor { get; set; }
 
     public bool IsBossTarget => isBossTarget;
@@ -110,8 +110,7 @@ public class PracticeEnemyHealth : PracticeHealthBase, IPracticePoolable
             return;
         }
 
-        // Nếu Boss còn Phase tiếp theo, LethalDamageInterceptor sẽ trả về true:
-        // Chuyển sang Phase mới, nạp lại đầy cây máu mới và KHÔNG gọi chết Boss!
+        // If the boss still has another phase, the interceptor advances the phase and refills health instead of dying.
         if (LethalDamageInterceptor != null && LethalDamageInterceptor.Invoke())
         {
             return;

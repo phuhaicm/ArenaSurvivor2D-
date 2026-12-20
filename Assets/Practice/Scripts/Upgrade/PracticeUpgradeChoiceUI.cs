@@ -21,16 +21,16 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
     [SerializeField] private Button skipButton;
 
     [Header("Reroll Settings")]
-    [SerializeField, Min(0)] private int rerollPerChoices = 1;//lượt reroll
-    [SerializeField] private int remainingRerolls;//số reroll hiện có
+    [SerializeField, Min(0)] private int rerollPerChoices = 1;
+    [SerializeField] private int remainingRerolls;
 
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private Button[] choiceButtons;
 
     private int pendingUpgradeChoices;
-    private readonly List<PracticeUpgradeDefinition> currentChoices = new();//choices hiện trên màn hình UI 3 choices
-    private readonly List<PracticeUpgradeDefinition> availableChoice = new();// đây là mảng tạm cho upgrade
-    private readonly Dictionary<PracticeUpgradeDefinition, int> upgradeLevels = new();//lưu upgrade level run time
+    private readonly List<PracticeUpgradeDefinition> currentChoices = new();
+    private readonly List<PracticeUpgradeDefinition> availableChoice = new();
+    private readonly Dictionary<PracticeUpgradeDefinition, int> upgradeLevels = new();
 
     protected override void LoadComponents()
     {
@@ -136,10 +136,11 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         SanitizeButtonChildren(skipButton);
     }
 
-    private void SanitizeButtonChildren(Button parentButton)//cơ chế dọn rác raycast
+    private void SanitizeButtonChildren(Button parentButton)
     {
         if (parentButton == null) return;
-    //tắt các nút con vô tình lồng vào bên trong
+
+        // Disable accidental nested Button components so clicks always route to parentButton.
         Button[] childButtons = parentButton.GetComponentsInChildren<Button>(true);
         for (int i = 0; i < childButtons.Length; i++)
         {
@@ -148,7 +149,8 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
                 childButtons[i].enabled = false;
             }
         }
-        //Tắt raycastTarget trên toàn bộ chữ text con
+
+        // Disable raycastTarget on child labels to avoid intercepting pointer clicks.
         TMP_Text[] childTexts = parentButton.GetComponentsInChildren<TMP_Text>(true);
         for (int i = 0; i < childTexts.Length; i++)
         {
@@ -159,7 +161,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         }
     }
 
-    protected void BuildAvailableChoices()//lúc nào cũng phải tạo 1 mảng tạm để làm việc ko đụng cái gốc trong inspector
+    protected void BuildAvailableChoices()
     {
         availableChoice.Clear();
 
@@ -176,7 +178,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
     protected int GetUpgradeLevel(PracticeUpgradeDefinition upgrade)
     {
         if (upgrade == null) return 0;
-        if (upgradeLevels.TryGetValue(upgrade, out int currentLevel))// trả 2 kết quả dictionary có chưa upgrade hay ko nếu có thì level hiện tại là bao nhiêu
+        if (upgradeLevels.TryGetValue(upgrade, out int currentLevel))
         {
             return currentLevel;
         }
@@ -191,7 +193,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         return currentLevel >= upgrade.MaxLevel;
     }
 
-    protected void IncreaseUpgradeLevel(PracticeUpgradeDefinition upgrade)//nâng level run time
+    protected void IncreaseUpgradeLevel(PracticeUpgradeDefinition upgrade)
     {
         if (upgrade == null) return;
         int currentLevel = GetUpgradeLevel(upgrade);
@@ -206,13 +208,13 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         BuildAvailableChoices();
 
         int choiceCount = Mathf.Min(3, availableChoice.Count);
-        for (int i = 0; i < choiceCount; i++)//ko có = tại vì nếu choiceCount là 2 thì chỉ cần random 1 lần 
+        for (int i = 0; i < choiceCount; i++)
         {
             int randomIndex = Random.Range(0, availableChoice.Count);
             PracticeUpgradeDefinition selectedUpgrade = availableChoice[randomIndex];
 
             currentChoices.Add(selectedUpgrade);
-            availableChoice.RemoveAt(randomIndex);//phải xóa để tránh trùng random kiểu như random chọn số đó r thì sau đó phải xóa
+            availableChoice.RemoveAt(randomIndex);
         }
         return currentChoices.Count > 0;
     }
@@ -381,16 +383,17 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         {
             titleText.text = $"LEVEL {Mathf.RoundToInt(newLevel)} REACHED! CHOOSE AN UPGRADE:";
         }
-        if (pendingUpgradeChoices > 1) return;//nghĩa là đã có 1 lượt đang hiển thị chỉ ghi nhận thêm pending chứ ko thay đổi currentchoices
+        // Queue extra level-ups without overwriting the currently displayed choices.
+        if (pendingUpgradeChoices > 1) return;
 
         bool prepareSuccesfull = PrepareNextChoices();
-        if (prepareSuccesfull) return; // có nghĩa là nếu thành công rồi thì xong tương đương == true
+        if (prepareSuccesfull) return;
 
         pendingUpgradeChoices = 0;
         HidePanel();
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Debug.Log($"{name}: Không còn upgrade hợp lệ", this);
+        Debug.Log($"{name}: No eligible upgrades remaining.", this);
 #endif
     }
 
@@ -433,13 +436,13 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
         if (choiceIndex < 0 || choiceIndex >= currentChoices.Count)
         {
-            Debug.LogWarning($"{name}: Upgrade choice index {choiceIndex} không hợp lệ", this);
+            Debug.LogWarning($"{name}: Invalid upgrade choice index {choiceIndex}.", this);
             return;
         }
 
         PracticeAudioManager.Instance?.PlayUpgradePickSfx();
 
-        PracticeUpgradeDefinition selectedUpgrade = currentChoices[choiceIndex];//currentChoices là đang hiện 3 upgrade ngẫu nhiên rồi nếu để upgradepool thì sẽ bị kiểu ko còn random nữa mà chọn từ trên xuống
+        PracticeUpgradeDefinition selectedUpgrade = currentChoices[choiceIndex];
         int currentUpgradeLevel = GetUpgradeLevel(selectedUpgrade);
         int nextUpgradeLevel = currentUpgradeLevel + 1;
         bool appliedSuccesfully = upgradeApplier.ApplyUpgrade(selectedUpgrade, nextUpgradeLevel);
@@ -504,7 +507,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
         }
         if (rerollButton != null)
         {
-            rerollButton.interactable = false;//thuộc gameObject với lại dùng interactable thì vẫn hiện thị button như ko bấm còn sài gameObject.SetActive(false) là vô hiệu hóa và mất nút luôn
+            rerollButton.interactable = false;
         }
         if (skipButton != null)
         {
@@ -538,7 +541,7 @@ public class PracticeUpgradeChoiceUI : HaiMonoBehaviour
 
             if (selectedUpgrade == null)
             {
-                button.interactable = false;//button bị vô hiệu hóa player ko thể click onclick ko chạy 
+                button.interactable = false;
                 SetButtonText(button, "EMPTY UPGRADE");
 
                 continue;

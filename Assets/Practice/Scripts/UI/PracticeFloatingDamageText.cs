@@ -39,7 +39,7 @@ public class PracticeFloatingDamageText : HaiMonoBehaviour, IPracticePoolable
     {
         ResetRuntimeState();
 
-        // Lệch nhẹ ngẫu nhiên trên trục X để các số sát thương liên tiếp không đè lên nhau
+        // Slight random horizontal jitter so consecutive hit numbers do not stack directly on top of each other.
         float randomOffsetX = Random.Range(-0.25f, 0.25f);
         transform.position = worldPosition + new Vector3(randomOffsetX, 0.45f, 0f);
 

@@ -162,7 +162,7 @@ public class PracticeShooterUpgradeApplier : HaiMonoBehaviour
             ) || handler == null)
         {
             Debug.LogWarning(
-                $"{name}: Chưa có bộ xử lý cho loại nâng cấp {upgrade.UpgradeType}.",
+                $"{name}: No upgrade handler registered for {upgrade.UpgradeType}.",
                 this
             );
             return false;

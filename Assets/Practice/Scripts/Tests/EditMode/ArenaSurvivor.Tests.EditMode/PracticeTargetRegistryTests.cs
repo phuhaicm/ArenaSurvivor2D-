@@ -33,7 +33,7 @@ public class PracticeTargetRegistryTests
         spawnedObjects.Add(go);
 
         PracticeEnemyHealth enemy = go.AddComponent<PracticeEnemyHealth>();
-        // Trong EditMode, Unity không tự gọi Awake/OnEnable trên MonoBehaviour thường -> khởi tạo thủ công
+        // EditMode does not auto-invoke Awake/OnEnable on regular MonoBehaviours, so initialize manually.
         enemy.ConfigureMaxHealthAndRefill(100f);
         PracticeTargetRegistry.RegisterTarget(enemy);
         return enemy;
@@ -60,11 +60,11 @@ public class PracticeTargetRegistryTests
 
         Assert.AreEqual(3, PracticeTargetRegistry.Count);
 
-        // Xóa phần tử đầu (A) -> phần tử cuối (C) phải được swap lên vị trí 0 và cập nhật index trong Dictionary
+        // Removing the first element (A) swaps the last element (C) into index 0 and updates the index dictionary.
         PracticeTargetRegistry.UnregisterTarget(enemyA);
         Assert.AreEqual(2, PracticeTargetRegistry.Count);
 
-        // Xóa tiếp phần tử vừa được swap (C) để chứng minh Dictionary đã trỏ đúng index mới của C
+        // Removing the swapped element (C) confirms the dictionary tracks its new index.
         PracticeTargetRegistry.UnregisterTarget(enemyC);
         Assert.AreEqual(1, PracticeTargetRegistry.Count);
         Assert.AreSame(enemyB, PracticeTargetRegistry.ActiveTargets[0]);
@@ -78,10 +78,10 @@ public class PracticeTargetRegistryTests
 
         Assert.AreEqual(2, PracticeTargetRegistry.Count);
 
-        // Phá hủy enemyA trong EditMode (không chạy OnDisable) -> để lại reference bị Destroy ở index 0
+        // Destroying enemyA in EditMode skips OnDisable, leaving a destroyed reference at index 0.
         Object.DestroyImmediate(enemyA.gameObject);
 
-        // UnregisterAt(0) phải dọn sạch reference đã Destroy (nhờ ReferenceEquals) mà không văng lỗi
+        // UnregisterAt(0) must prune the destroyed reference cleanly via ReferenceEquals without throwing.
         PracticeTargetRegistry.UnregisterAt(0);
 
         Assert.AreEqual(1, PracticeTargetRegistry.Count);

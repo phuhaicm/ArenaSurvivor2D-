@@ -3,8 +3,7 @@ using UnityEngine;
 public class PracticeEnemyDamageFeedback
     : HaiMonoBehaviour
 {
-    // Lưu đệm Container ở cấp static để 1.000 con quái dùng chung ngay lập tức (O(1)),
-    // tránh gọi GameObject.Find("RuntimeDamageTexts") lặp lại hàng trăm lần khi mở rộng Pool.
+    // Cache the container Transform statically so pooled enemies avoid repeated GameObject.Find calls.
     private static Transform cachedDamageTextContainer;
 
     [Header("References")]
@@ -15,11 +14,11 @@ public class PracticeEnemyDamageFeedback
     private PracticeSpriteFlashFeedback flashFeedback;
 
     [Header("Hit Feedback Presentation Options")]
-    [Tooltip("Bật/tắt hiển thị số sát thương nổi lên đầu quái.")]
+    [Tooltip("Toggle floating damage numbers above enemies.")]
     [SerializeField]
     private bool showFloatingDamageText = true;
 
-    [Tooltip("Bật/tắt hiệu ứng tia lửa nổ va chạm Hit Spark bùng sáng bùm bùm khi trúng đạn.")]
+    [Tooltip("Toggle hit spark VFX on bullet impact.")]
     [SerializeField]
     private bool showHitExplosionVFX = true;
 
@@ -148,7 +147,6 @@ public class PracticeEnemyDamageFeedback
 
         if (showHitExplosionVFX)
         {
-            // Phát hiệu ứng tia lửa nổ va chạm Hit Spark rực rỡ bùm bùm từ Object Pool
             PracticeVFXManager.Instance?.SpawnHitSpark(transform.position);
         }
     }

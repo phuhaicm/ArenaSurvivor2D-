@@ -30,14 +30,14 @@ public static class PracticeContentValidator
         {
             Debug.Log(
                 "<color=#4CAF50><b>[Content Validator] PASS:</b></color> " +
-                "Toàn bộ ScriptableObject Data hợp lệ 100% (0 Error, 0 Warning)!"
+                "All ScriptableObject content assets are valid (0 errors, 0 warnings)."
             );
         }
         else
         {
             Debug.LogWarning(
-                $"<b>[Content Validator] KẾT QUẢ:</b> Phát hiện {errorCount} lỗi (Error) " +
-                $"và {warningCount} cảnh báo (Warning). Hãy kiểm tra chi tiết bên trên."
+                $"<b>[Content Validator] RESULT:</b> Found {errorCount} error(s) " +
+                $"and {warningCount} warning(s). Check details above."
             );
         }
     }
@@ -62,7 +62,7 @@ public static class PracticeContentValidator
             if (string.IsNullOrWhiteSpace(asset.AttackId))
             {
                 Debug.LogError(
-                    $"[Validator Error] {asset.name} ({path}): AttackId đang để trống!",
+                    $"[Validator Error] {asset.name} ({path}): AttackId is empty.",
                     asset
                 );
                 errors++;
@@ -73,7 +73,7 @@ public static class PracticeContentValidator
                 {
                     Debug.LogWarning(
                         $"[Validator Warning] {asset.name}: AttackId '{asset.AttackId}' " +
-                        "nên đặt theo chuẩn lowercase snake_case (ví dụ: boss_radial_burst).",
+                        "should use lowercase snake_case (e.g., boss_radial_burst).",
                         asset
                     );
                     warningCount++;
@@ -82,7 +82,7 @@ public static class PracticeContentValidator
                 if (!seenIds.Add(asset.AttackId))
                 {
                     Debug.LogError(
-                        $"[Validator Error] {asset.name} ({path}): Bị trùng lặp AttackId '{asset.AttackId}'!",
+                        $"[Validator Error] {asset.name} ({path}): Duplicate AttackId '{asset.AttackId}'.",
                         asset
                     );
                     errors++;
@@ -92,7 +92,7 @@ public static class PracticeContentValidator
             if (asset.ProjectilePrefab == null)
             {
                 Debug.LogError(
-                    $"[Validator Error] {asset.name} ({path}): Thiếu ProjectilePrefab!",
+                    $"[Validator Error] {asset.name} ({path}): Missing ProjectilePrefab.",
                     asset
                 );
                 errors++;
@@ -104,7 +104,7 @@ public static class PracticeContentValidator
                 asset.ProjectileLifetime <= 0f)
             {
                 Debug.LogError(
-                    $"[Validator Error] {asset.name} ({path}): Thông số Projectile (Count/Speed/Damage/Lifetime) phải > 0!",
+                    $"[Validator Error] {asset.name} ({path}): Projectile stats (Count/Speed/Damage/Lifetime) must be > 0.",
                     asset
                 );
                 errors++;
@@ -134,7 +134,7 @@ public static class PracticeContentValidator
             if (string.IsNullOrWhiteSpace(asset.PhaseId))
             {
                 Debug.LogError(
-                    $"[Validator Error] {asset.name} ({path}): PhaseId đang để trống!",
+                    $"[Validator Error] {asset.name} ({path}): PhaseId is empty.",
                     asset
                 );
                 errors++;
@@ -145,7 +145,7 @@ public static class PracticeContentValidator
                 {
                     Debug.LogWarning(
                         $"[Validator Warning] {asset.name}: PhaseId '{asset.PhaseId}' " +
-                        "nên đặt theo chuẩn lowercase snake_case (ví dụ: boss_phase_1).",
+                        "should use lowercase snake_case (e.g., boss_phase_1).",
                         asset
                     );
                     warningCount++;
@@ -154,7 +154,7 @@ public static class PracticeContentValidator
                 if (!seenIds.Add(asset.PhaseId))
                 {
                     Debug.LogError(
-                        $"[Validator Error] {asset.name} ({path}): Bị trùng lặp PhaseId '{asset.PhaseId}'!",
+                        $"[Validator Error] {asset.name} ({path}): Duplicate PhaseId '{asset.PhaseId}'.",
                         asset
                     );
                     errors++;
@@ -164,7 +164,7 @@ public static class PracticeContentValidator
             if (asset.HealthThreshold <= 0f || asset.HealthThreshold > 1f)
             {
                 Debug.LogError(
-                    $"[Validator Error] {asset.name} ({path}): HealthThreshold ({asset.HealthThreshold}) phải nằm trong khoảng (0, 1]!",
+                    $"[Validator Error] {asset.name} ({path}): HealthThreshold ({asset.HealthThreshold}) must be in (0, 1].",
                     asset
                 );
                 errors++;
@@ -173,7 +173,7 @@ public static class PracticeContentValidator
             if (!asset.HasValidAttacks())
             {
                 Debug.LogError(
-                    $"[Validator Error] {asset.name} ({path}): Danh sách Attacks đang rỗng hoặc chưa có Attack hợp lệ!",
+                    $"[Validator Error] {asset.name} ({path}): Attacks list is empty or has no valid attack entries.",
                     asset
                 );
                 errors++;
@@ -182,7 +182,7 @@ public static class PracticeContentValidator
             if (asset.PhaseTintColor.a <= 0.01f)
             {
                 Debug.LogWarning(
-                    $"[Validator Warning] {asset.name}: PhaseTintColor có Alpha gần bằng 0, Boss sẽ bị tàng hình!",
+                    $"[Validator Warning] {asset.name}: PhaseTintColor alpha is near 0; the boss will be invisible.",
                     asset
                 );
                 warningCount++;
@@ -224,7 +224,7 @@ public static class PracticeContentValidator
                     iterator.objectReferenceValue == null)
                 {
                     Debug.LogError(
-                        $"[Validator Error] {asset.name} ({path}): Trường '{iterator.displayName}' đang bị thiếu Prefab (Null)!",
+                        $"[Validator Error] {asset.name} ({path}): Field '{iterator.displayName}' is missing a prefab reference (null).",
                         asset
                     );
                     errors++;

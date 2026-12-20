@@ -73,7 +73,7 @@ public class PracticeBestScoreUI : HaiMonoBehaviour
         bestScoreSystem.BestScoreChanged +=
             HandleBestScoreChanged;
 
-        // Đồng bộ ngay với trạng thái hiện tại. Tại vì nó UI hiển thị nên phải có dòng này để lấy dữ liệu của bên best score
+        // Sync immediately with the current best score on subscribe.
         HandleBestScoreChanged(
             bestScoreSystem.BestScore
         );

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CanvasGroup))]
-public class PracticeUIPanelAnimator : HaiMonoBehaviour//hiệu ứng pop in fade-in cho mọi panel  
+public class PracticeUIPanelAnimator : HaiMonoBehaviour
 {
     [Header("References")]
     [SerializeField]
@@ -145,11 +145,11 @@ public class PracticeUIPanelAnimator : HaiMonoBehaviour//hiệu ứng pop in fad
 
         while (elapsed < duration)
         {
-            // Bắt buộc dùng unscaledDeltaTime vì các Panel Modal mở khi Time.timeScale = 0
+            // Use unscaledDeltaTime because modal panels animate while Time.timeScale == 0.
             elapsed += Time.unscaledDeltaTime;
             float normalizedTime = Mathf.Clamp01(elapsed / duration);
 
-            // Công thức Ease-Out Cubic cho độ mờ (Alpha)
+            // Ease-out cubic alpha curve.
             float easedAlphaT = 1f - Mathf.Pow(1f - normalizedTime, 3f);
             float evaluatedScaleT = scaleCurve != null
                 ? scaleCurve.Evaluate(normalizedTime)

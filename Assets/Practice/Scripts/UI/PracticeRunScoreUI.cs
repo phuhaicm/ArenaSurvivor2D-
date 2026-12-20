@@ -69,7 +69,7 @@ public class PracticeRunScoreUI : HaiMonoBehaviour
         runScore.ScoreCalculated +=
             HandleScoreCalculated;
 
-        // Đồng bộ với dữ liệu hiện tại.
+        // Sync immediately with the current score on subscribe.
         HandleScoreCalculated(
             runScore.FinalScore
         );

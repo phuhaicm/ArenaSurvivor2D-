@@ -4,7 +4,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Button))]
-//Script này tự động cấu hình bảng màu 5 trạng thái (Normal, Highlighted, Pressed, Selected, Disabled) và tạo hiệu ứng phóng nhẹ khi rê chuột vào (PointerEnter), thu nhỏ khi nhấn (PointerDown)
 public class PracticeUIButtonAnimator : HaiMonoBehaviour,
     IPointerEnterHandler,
     IPointerExitHandler,
@@ -164,11 +163,10 @@ public class PracticeUIButtonAnimator : HaiMonoBehaviour,
             return;
         }
 
-        // Tính độ sáng (Luminance) của màu nền nút bấm
+        // Compute background luminance; darken overly bright labels on light buttons for readability.
         Color bg = targetGraphic.color * normalColor;
         float bgLuminance = (0.299f * bg.r) + (0.587f * bg.g) + (0.114f * bg.b);
 
-        // Nếu nền nút bấm màu sáng (Luminance > 0.7) như màu trắng
         if (bgLuminance > 0.7f)
         {
             TMPro.TMP_Text[] texts = GetComponentsInChildren<TMPro.TMP_Text>(true);
@@ -179,7 +177,6 @@ public class PracticeUIButtonAnimator : HaiMonoBehaviour,
                 float textLuminance =
                     (0.299f * textColor.r) + (0.587f * textColor.g) + (0.114f * textColor.b);
 
-                // Nếu chữ cũng đang màu trắng/sáng (Luminance > 0.75) gây tàng hình chữ
                 if (textLuminance > 0.75f)
                 {
                     texts[i].color = darkTextColorForLightButton;

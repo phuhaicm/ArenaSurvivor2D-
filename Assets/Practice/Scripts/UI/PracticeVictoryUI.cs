@@ -245,7 +245,7 @@ public class PracticeVictoryUI : HaiMonoBehaviour
             killCounter.EnsureBossKillCounted();
         }
 
-        // Đảm bảo RunScore và BestScore đã chốt điểm xong trước khi UI đọc giá trị
+        // Finalize RunScore and BestScore before reading them into the victory summary.
         if (runScore != null)
         {
             runScore.CalculateScore();

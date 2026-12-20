@@ -35,11 +35,11 @@ public class PracticeBossAttackController : HaiMonoBehaviour
     private float initialCombatDelay = 1.25f;
 
     [Header("Multi-Phase Health Bar Settings")]
-    [Tooltip("Nếu bật: Mỗi Phase có 1 thanh máu 100% riêng biệt. Đánh hết thanh máu Phase 1 sẽ chuyển sang Phase 2 và nạp đầy thanh máu mới!")]
+    [Tooltip("When enabled, each phase has its own full health bar; depleting one refills health and advances to the next phase.")]
     [SerializeField]
     private bool useSeparateHealthBarPerPhase = true;
 
-    [Tooltip("Thời gian Boss bất tử và ngừng bắn để biểu diễn hiệu ứng chuyển Phase (giây).")]
+    [Tooltip("Duration in seconds the boss stays invulnerable and pauses attacks during a phase transition.")]
     [Min(0f)]
     [SerializeField]
     private float phaseTransitionDuration = 1.25f;
@@ -133,7 +133,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
         base.OnDisable();
     }
 
-    // Được gọi bởi PracticeFinalBossController khi sinh Boss cho từng Đợt (Wave 1 Mid-Boss vs Wave 2 Final Boss)
+    // Invoked by PracticeFinalBossController to configure Mid-Boss vs Final Boss encounters.
     public void ConfigureEncounterRules(
         float healthMultiplier,
         int allowedMaxPhaseIndex
@@ -305,7 +305,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
         }
     }
 
-    // Chặn đòn kết liễu nếu Boss vẫn còn Phase tiếp theo trong đợt giao tranh này
+    // Intercept lethal damage when another boss phase remains in this encounter.
     private bool TryInterceptLethalDamageForNextPhase()
     {
         if (!useSeparateHealthBarPerPhase || phases == null || phases.Count <= 1)
@@ -316,25 +316,24 @@ public class PracticeBossAttackController : HaiMonoBehaviour
         int nextPhaseIndex = currentPhaseIndex + 1;
         int upperPhaseLimit = Mathf.Min(maxAllowedPhaseIndex, phases.Count - 1);
 
-        // Nếu đã ở Phase cuối cùng được phép của Đợt này -> Cho phép Boss chết thật sự!
+        // Allow death on the final allowed phase for this encounter.
         if (nextPhaseIndex > upperPhaseLimit)
         {
             return false;
         }
 
-        // Vẫn còn Phase tiếp theo -> Chuyển sang Phase mới và nạp lại đầy thanh máu!
+        // Advance to the next phase and refill the health bar.
         TransitionToNextPhaseBar(nextPhaseIndex);
         return true;
     }
 
     private void TransitionToNextPhaseBar(int nextPhaseIndex)
     {
-        // Dọn sạch đạn cũ của Phase trước để người chơi có nhịp thở công bằng
+        // Clear leftover projectiles from the previous phase to give the player breathing room.
         ClearActiveBossProjectiles();
         SetTelegraphActive(false);
 
-        // Nạp đầy thanh máu mới cho Phase tiếp theo trước khi phát sự kiện PhaseChanged
-        // để PracticeBossPresentationUI đọc được ngay bình máu 100% mới!
+        // Refill health before raising PhaseChanged so PracticeBossPresentationUI reads a full bar immediately.
         ApplyPhaseHealthBar(nextPhaseIndex);
         SetPhase(nextPhaseIndex);
 
@@ -411,7 +410,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
             return;
         }
 
-        // Chỉ đánh giá chuyển Phase theo % máu nếu tắt chế độ Multi-Bar
+        // Evaluate percentage-based phase transitions only when Multi-Bar mode is disabled.
         if (!useSeparateHealthBarPerPhase)
         {
             EvaluatePhaseTransition();
@@ -485,7 +484,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
     {
         if (firePoint == null)
         {
-            Debug.LogError($"{name}: Fire Point đang null.", this);
+            Debug.LogError($"{name}: Fire point reference is null.", this);
             return false;
         }
 
@@ -499,7 +498,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
 
         if (!hasValidPhase && !hasValidFallback)
         {
-            Debug.LogError($"{name}: Chưa cấu hình Phase hợp lệ hoặc Fallback Attack Definition.", this);
+            Debug.LogError($"{name}: No valid boss phase or fallback attack definition configured.", this);
             return false;
         }
 
@@ -522,7 +521,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
                 break;
             }
 
-            // Chờ nếu Boss đang trong 1.25s gồng mình chuyển Phase
+            // Pause firing while the phase transition invulnerability window is active.
             while (isTransitioningPhase && CanContinueAttacking())
             {
                 yield return null;
@@ -654,7 +653,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
         }
 
         Debug.LogWarning(
-            $"{name}: Không tìm thấy Executor cho kiểu bắn {attack.PatternType}.",
+            $"{name}: No attack executor found for pattern {attack.PatternType}.",
             this
         );
     }
@@ -787,7 +786,7 @@ public class PracticeBossAttackController : HaiMonoBehaviour
                 continue;
             }
 
-            // Khi máu tụt xuống dưới ngưỡng HealthThreshold của Phase tiếp theo (ví dụ 0.5 cho Phase 2)
+            // Advance phase once normalized health drops below the next phase's threshold.
             if (normalizedHealth <= candidatePhase.HealthThreshold)
             {
                 targetPhaseIndex = i;
