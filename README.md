@@ -30,7 +30,7 @@ flowchart TD
     Director --> FSM["PracticeGameStateController"]
 
     Spawner --> Pool["PracticeObjectPoolManager"]
-    Boss --> Strategy["IPracticeBossAttackExecutor"]
+    Boss --> Strategy["PracticeBossAttackExecutorBase"]
     Strategy --> Pool
 
     Pool --> Entities["Enemies / Bullets / XP Orbs / Damage Text"]
@@ -49,13 +49,13 @@ flowchart TD
 ### Main Technical Choices & Why I Used Them
 
 - **Object Pooling (`PracticeObjectPoolManager`, `IPracticePoolable`):**
-  Bullets, enemies, XP orbs, and floating damage text spawn and despawn constantly. Instead of calling `Instantiate`/`Destroy` every frame (which triggers GC spikes), everything is pooled by prefab key (`Dictionary<GameObject, Queue<PracticePoolObject>>`). Each pooled object caches its `IPracticePoolable[]` components once on creation and resets its own state on `OnTakenFromPool` / `OnReturnedToPool`.
+  Bullets, enemies, XP orbs, and floating damage text spawn and despawn constantly. Instead of calling `Instantiate`/`Destroy` every frame (which triggers GC spikes), everything is pooled by prefab key (`Dictionary<GameObject, Queue<PracticePooledObject>>`). Each pooled object caches its `IPracticePoolable[]` components once on creation and resets its own state on `OnTakenFromPool` / `OnReturnedToPool`.
 - **O(1) Target Tracking (`PracticeTargetRegistry`):**
   Auto-targeting checks nearby enemies every shot. Rather than calling `FindObjectsOfType` or scanning arrays linearly to remove dead enemies, `PracticeTargetRegistry` pairs a `List` with a `Dictionary<PracticeEnemyHealth, int>` and removes entries with **Swap-and-Pop** in O(1). `PracticeNearestEnemyFinder` compares `sqrMagnitude` instead of `Vector2.Distance` to skip square roots.
 - **Physics2D & Rendering Cleanup:**
   Player and enemy movement run in `FixedUpdate` via `Rigidbody2D.MovePosition` with `Physics2D.autoSyncTransforms = false`. XP orbs use a `Kinematic Rigidbody2D` so Unity doesn't treat moving orbs as static colliders. The Plasma Aura updates its `LineRenderer` using a cached `Vector3[]` buffer, and runtime-cloned materials are explicitly destroyed in `OnDestroy`.
-- **Data-Driven Boss Patterns (`IPracticeBossAttackExecutor` + `ScriptableObject`):**
-  Boss phases and attack stats live in `ScriptableObject` assets. Attack behaviors implement `IPracticeBossAttackExecutor`, so adding a new attack pattern or tuning phase cooldowns doesn't require rewriting the boss controller.
+- **Data-Driven Boss Patterns (`PracticeBossAttackExecutorBase` + `ScriptableObject`):**
+  Boss phases and attack stats live in `ScriptableObject` assets. Attack behaviors extend the abstract `PracticeBossAttackExecutorBase` class, so adding a new attack pattern or tuning phase cooldowns doesn't require rewriting the boss controller.
 - **Safe Save/Load (`PracticeSaveManager`):**
   - On Desktop, saves use an atomic flow: write `.tmp` → verify file → copy old `.json` to `.bak` → overwrite `.json` → delete `.tmp`. If the main `.json` gets corrupted, the loader falls back to `.bak`.
   - On WebGL, `File.WriteAllText` is not reliable across sessions, so WebGL builds store main + backup JSON strings in `PlayerPrefs` (IndexedDB).
@@ -106,19 +106,21 @@ Assets/Practice/
 │   └── Practice_CoreLoop.unity
 └── Scripts/
     ├── ArenaSurvivor.Runtime.asmdef
+    ├── IPracticeDamageable.cs
     ├── Audio/
     ├── Benchmark/
     ├── Combat/             # Player, Shooters, Bullets, Enemies, Boss AI, Aura
-    ├── Controller/         # GameStateController, SceneLoader
-    ├── Core/               # HaiMonoBehaviour, IPracticeDamageable, ObjectPoolManager
-    ├── Editor/             # ArenaSurvivor.Editor.asmdef, ContentValidator, SaveEditorTools
+    ├── Controller/         # GameStateController, SceneLoader, FinalBossController, HealthBase
+    ├── Core/               # HaiMonoBehaviour
+    ├── Editor/             # ArenaSurvivor.Editor.asmdef, PracticeContentValidator, PracticeSaveEditorTools
+    ├── Enum/
     ├── SaveSystem/
     ├── Score/
     ├── Survival/
     ├── Tests/EditMode/     # ArenaSurvivor.Tests.EditMode.asmdef + 9 NUnit tests
     ├── UI/
     ├── Upgrade/
-    ├── Utilities/          # PracticeTargetRegistry, PracticeNearestEnemyFinder
+    ├── Utilities/          # PracticeTargetRegistry, PracticeNearestEnemyFinder, Pooling/ (PracticeObjectPoolManager)
     ├── VFX/
     └── XPLevel/
 ```
