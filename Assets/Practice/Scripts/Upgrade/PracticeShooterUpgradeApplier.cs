@@ -21,7 +21,7 @@ public class PracticeShooterUpgradeApplier : HaiMonoBehaviour
     private PracticePlayerDamageAura damageAura;
 
     private Dictionary<PracticeUpgradeType, Func<float, bool>> upgradeEffectHandlers;
-//viết hàm này để tránh sử dụng switch case đối với nhiều dữ liệu
+
     protected override void LoadComponents()
     {
         base.LoadComponents();
@@ -166,7 +166,7 @@ public class PracticeShooterUpgradeApplier : HaiMonoBehaviour
                 this
             );
             return false;
-        }//code phòng thủ crash game
+        }
 
         bool appliedSuccessfully = handler.Invoke(value);
 

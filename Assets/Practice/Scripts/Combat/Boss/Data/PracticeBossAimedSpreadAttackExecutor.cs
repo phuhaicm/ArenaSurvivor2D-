@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PracticeBossAimedSpreadAttackExecutor : PracticeBossAttackExecutorBase//file này tìm vị trí playermovement một lần duy nhất và bắn chùm đạn hình quạt về phía player
+public class PracticeBossAimedSpreadAttackExecutor : PracticeBossAttackExecutorBase
 {
     [Header("Target Reference")]
     [SerializeField]

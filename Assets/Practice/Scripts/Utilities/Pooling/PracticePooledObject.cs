@@ -12,7 +12,7 @@ public class PracticePooledObject : HaiMonoBehaviour
     private bool isInPool;
 
     private PracticeObjectPoolManager ownerPoolManager;
-    private IPracticePoolable[] cachedPoolables;//bởi vì có tới 3 script gắn cùng nhau
+    private IPracticePoolable[] cachedPoolables;
     private readonly Dictionary<Type, Component> cachedComponents = new Dictionary<Type, Component>(4);
 
     public GameObject OriginPrefab => originPrefab;
@@ -85,7 +85,7 @@ public class PracticePooledObject : HaiMonoBehaviour
         {
             if (cachedPoolables[i] != null)
             {
-                // Chỉ gọi OnReturnedToPool() khi thu hồi (tránh ResetRuntimeState() bật lại collider ngay trước SetActive(false)).
+                // Only call OnReturnedToPool() on despawn so ResetRuntimeState() doesn't re-enable colliders before SetActive(false).
                 cachedPoolables[i].OnReturnedToPool();
             }
         }

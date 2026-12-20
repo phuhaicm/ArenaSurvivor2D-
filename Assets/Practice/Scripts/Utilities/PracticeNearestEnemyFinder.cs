@@ -8,7 +8,6 @@ public static class PracticeNearestEnemyFinder
     private static PracticeEnemyHealth cachedNearestTarget;
     private static float nextSearchTime;
 
-    // Giữ nguyên chính xác chữ ký hàm gốc FindNearest(Vector2 origin) để tương thích 100% với PracticeShooterWithDamage
     public static PracticeEnemyHealth FindNearest(Vector2 origin)
     {
         return FindNearest(origin, float.MaxValue, true);
@@ -20,14 +19,13 @@ public static class PracticeNearestEnemyFinder
         bool prioritizeBoss = true
     )
     {
-        // Chốt chặn O(1): Nếu trên bản đồ không có con quái nào đang sống, thoát ngay lập tức (0 tốn CPU, 0 GC)
         if (PracticeTargetRegistry.Count == 0)
         {
             cachedNearestTarget = null;
             return null;
         }
 
-        // Nếu mục tiêu đang khóa vẫn còn sống trong tầm bắn và chưa tới chu kỳ quét lại -> Dùng lại ngay (O(1))
+        // Reuse the cached target while it stays valid within the retarget interval.
         if (Time.time < nextSearchTime &&
             IsTargetValid(cachedNearestTarget, origin, maxRange))
         {
@@ -64,7 +62,7 @@ public static class PracticeNearestEnemyFinder
         PracticeEnemyHealth nearestBoss = null;
         float nearestBossDistSqr = maxRangeSqr;
 
-        // Duyệt bằng vòng lặp for ngược để đạt 0 GC Alloc và tự làm sạch nếu có phần tử không hợp lệ
+        // Reverse iteration allows safe in-place pruning of destroyed/inactive entries with zero allocations.
         for (int i = count - 1; i >= 0; i--)
         {
             PracticeEnemyHealth enemy = targets[i];
@@ -77,7 +75,7 @@ public static class PracticeNearestEnemyFinder
 
             Vector2 offset = (Vector2)enemy.transform.position - origin;
 
-            // Dùng sqrMagnitude (x^2 + y^2) thay vì Vector2.Distance để loại bỏ hoàn toàn phép căn bậc hai (Mathf.Sqrt)
+            // Compare squared distances to avoid Mathf.Sqrt overhead.
             float distanceSqr = offset.sqrMagnitude;
 
             if (prioritizeBoss && enemy.IsBossTarget)

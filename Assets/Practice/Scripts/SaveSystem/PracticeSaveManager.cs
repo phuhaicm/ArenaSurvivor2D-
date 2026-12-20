@@ -15,7 +15,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
     private const string WebGlBackupSaveKey = "PracticeSaveData_Json_Bak";
 #endif
 
-    // Khớp chính xác với các Key PlayerPrefs cũ để migrate 1 lần khi chưa có dữ liệu JSON
+    // Legacy PlayerPrefs keys kept for one-time migration when no JSON save exists yet.
     private const string LegacyBestScoreKey = "PracticeBestScore";
     private const string LegacyMasterVolumeKey = "PracticeMasterVolume";
     private const string LegacyMusicVolumeKey = "PracticeMusicVolume";
@@ -88,7 +88,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
     public void LoadSaveData()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        // WebGL (itch.io): đọc từ PlayerPrefs (IndexedDB) với cơ chế dự phòng .bak tương tự Desktop
+        // WebGL (itch.io): persist main and backup JSON payloads in PlayerPrefs (IndexedDB).
         if (TryReadAndValidateJsonString(PlayerPrefs.GetString(WebGlMainSaveKey, string.Empty), out PracticeSaveData webMainData))
         {
             currentSaveData = MigrateSaveDataIfNeeded(webMainData);
@@ -113,7 +113,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
         SaveDataLoaded?.Invoke(currentSaveData);
         return;
 #else
-        // Tầng 1: Thử đọc file JSON chính
+        // 1. Try loading the primary JSON save file.
         if (TryReadAndValidateJsonFile(MainSaveFilePath, out PracticeSaveData mainData))
         {
             currentSaveData = MigrateSaveDataIfNeeded(mainData);
@@ -121,7 +121,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
             return;
         }
 
-        // Tầng 2 (Corrupted Save Recovery): Nếu file chính bị hỏng, tự động khôi phục từ file dự phòng (.bak)
+        // 2. Fallback to backup (.bak) if the primary save is missing or corrupted.
         if (TryReadAndValidateJsonFile(BackupSaveFilePath, out PracticeSaveData backupData))
         {
             Debug.LogWarning(
@@ -134,7 +134,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
             return;
         }
 
-        // Tầng 3: Khởi tạo file Save mặc định và migrate 1 lần từ PlayerPrefs cũ (nếu có)
+        // 3. Create default save data and perform one-time migration from legacy PlayerPrefs.
         currentSaveData = PracticeSaveData.CreateDefault();
         MigrateFromPlayerPrefs(currentSaveData);
         SaveToDisk();
@@ -182,7 +182,7 @@ public class PracticeSaveManager : HaiMonoBehaviour
                 Directory.CreateDirectory(folderPath);
             }
 
-            // BƯỚC 1 ATOMIC SAVE: Ghi ra file tạm (.tmp) trước để nếu mất điện giữa chừng không hỏng file chính
+            // Atomic save step 1: write to a temporary file first to prevent partial-write corruption.
             File.WriteAllText(TempSaveFilePath, json);
 
             FileInfo tempInfo = new FileInfo(TempSaveFilePath);
@@ -192,13 +192,13 @@ public class PracticeSaveManager : HaiMonoBehaviour
                 return false;
             }
 
-            // BƯỚC 2 ATOMIC SAVE: Sao lưu file chính hiện tại sang file .bak
+            // Atomic save step 2: back up the current primary save to .bak.
             if (File.Exists(MainSaveFilePath))
             {
                 File.Copy(MainSaveFilePath, BackupSaveFilePath, true);
             }
 
-            // BƯỚC 3 ATOMIC SAVE: Ghi đè file .tmp đã hoàn chỉnh sang file chính (.json) và xóa file .tmp
+            // Atomic save step 3: replace primary .json from verified .tmp and remove .tmp.
             File.Copy(TempSaveFilePath, MainSaveFilePath, true);
             File.Delete(TempSaveFilePath);
 
@@ -279,10 +279,9 @@ public class PracticeSaveManager : HaiMonoBehaviour
             stats.highestLevel = validLevel;
         }
 
-        // Thưởng tiền tích lũy (Currency) sau mỗi trận
         Data.currency += Mathf.Max(1, validScore / 10);
 
-        // Chỉ ghi đĩa đúng 1 lần khi kết thúc Run
+        // Flush to disk once per completed run.
         SaveToDisk();
     }
 

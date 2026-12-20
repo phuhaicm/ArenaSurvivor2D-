@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PracticeTargetRegistry : HaiMonoBehaviour//sử dụng biến static bởi vì Để PracticeNearestEnemyFinder (vốn là một static class) và PracticeEnemyHealth có thể truy cập trực tiếp ngay lập tức mà không cần tốn chi phí tìm kiếm component.
+public class PracticeTargetRegistry : HaiMonoBehaviour
 {
     public static PracticeTargetRegistry Instance { get; private set; }
 
@@ -9,11 +9,11 @@ public class PracticeTargetRegistry : HaiMonoBehaviour//sử dụng biến stati
     [SerializeField]
     private int activeTargetCount;
 
-    // Cấp phát sẵn dung lượng 256 phần tử để List không phải cấp phát lại mảng khi quái đông
+    // Pre-sized to avoid repeated array reallocations during dense waves.
     private static readonly List<PracticeEnemyHealth> activeTargets =
         new List<PracticeEnemyHealth>(256);
 
-    // Bảng tra cứu vị trí index của từng Enemy trong List để xóa với độ phức tạp O(1)
+    // Maps each active target to its index in activeTargets for O(1) Swap-and-Pop removal.
     private static readonly Dictionary<PracticeEnemyHealth, int> targetIndices =
         new Dictionary<PracticeEnemyHealth, int>(256);
 
@@ -49,7 +49,6 @@ public class PracticeTargetRegistry : HaiMonoBehaviour//sử dụng biến stati
             return;
         }
 
-        // Guard Clause: Nếu quái đã có tên trong sổ đăng ký thì bỏ qua ngay (O(1))
         if (targetIndices.ContainsKey(target))
         {
             return;
@@ -88,8 +87,7 @@ public class PracticeTargetRegistry : HaiMonoBehaviour//sử dụng biến stati
         int lastIndex = activeTargets.Count - 1;
         PracticeEnemyHealth lastTarget = activeTargets[lastIndex];
 
-        // Kỹ thuật Swap-and-Pop O(1):
-        // Đưa phần tử cuối danh sách lên lấp vào chỗ vừa bị xóa để không phải dịch chuyển mảng
+        // O(1) Swap-and-Pop: move the last element into the removed slot to avoid shifting the list.
         if (removeIndex < lastIndex)
         {
             activeTargets[removeIndex] = lastTarget;

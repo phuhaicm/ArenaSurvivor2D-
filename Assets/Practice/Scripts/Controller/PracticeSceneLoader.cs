@@ -30,7 +30,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
             Destroy(gameObject);
             return;
         }
-        instance = this;// vì khi instance null thì nó chọn hiện tại nên là this và kể từ đó destroy những object sau
+        instance = this;
 
         DontDestroyOnLoad(gameObject);
     }
@@ -118,7 +118,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
             elapsedTime += Time.unscaledDeltaTime;
             float fadeProgress = Mathf.Clamp01(elapsedTime / fadeDuration);
 
-            loadingCanvasGroup.alpha = 1f - fadeProgress;// này là fade out nên cần ngược lại
+            loadingCanvasGroup.alpha = 1f - fadeProgress;
             yield return null;
         }
         loadingCanvasGroup.alpha = 0f;
@@ -130,7 +130,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
         Time.timeScale = 1f;
         SetLoadingPanelActive(true);
         RefreshLoadingUI(0f);
-        yield return FadeLoadingPanelIn();//chờ fade in hoàn thành sau đó mới tiếp tục load scene
+        yield return FadeLoadingPanelIn();
 
         float loadingStartTime = Time.unscaledTime;
 
@@ -148,9 +148,9 @@ public class PracticeSceneLoader : HaiMonoBehaviour
 
         while (!loadOperation.isDone)
         {
-            float sceneProgress = Mathf.Clamp01(loadOperation.progress / 0.9f);//kẹp hoặc giới hạn 1 giá trị vào 1 khoảng nhất định
+            float sceneProgress = Mathf.Clamp01(loadOperation.progress / 0.9f);
 
-            float elapsedLoadingTime = Time.unscaledTime - loadingStartTime;//time.unscaledTime là số giây đã trôi qua kể từ khi game bắt đầu những ko ảnh hưởng bởi time.timescale 
+            float elapsedLoadingTime = Time.unscaledTime - loadingStartTime;
             float timeProgress = 1f;
 
             if(minimumLoadingDuration > 0f)
@@ -158,7 +158,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
                 timeProgress = Mathf.Clamp01(elapsedLoadingTime / minimumLoadingDuration);
             }
 
-            float displayProgress = Mathf.Min(sceneProgress, timeProgress);//ta ko muốn UI chạy nhanh hơn điều kiện còn chậm
+            float displayProgress = Mathf.Min(sceneProgress, timeProgress);
             
 
             RefreshLoadingUI(displayProgress);
@@ -171,7 +171,7 @@ public class PracticeSceneLoader : HaiMonoBehaviour
                 RefreshLoadingUI(1f);
                 loadOperation.allowSceneActivation = true;
             }
-            yield return null;//cái này mà nằm ngoài thì sẽ bị vòng lặp vô hạn
+            yield return null;
         }
         yield return FadeLoadingPanelOut();
         CompleteLoading();

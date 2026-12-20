@@ -24,8 +24,9 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
     [SerializeField]
     private Transform fallbackContainer;
 
+    // Pools are keyed by origin prefab for O(1) dequeue/enqueue reuse.
     private readonly Dictionary<GameObject, Queue<PracticePooledObject>> poolDictionary =
-        new Dictionary<GameObject, Queue<PracticePooledObject>>();//Dùng chính GameObject của Prefab làm khóa (Key) và một hàng đợi Queue<PracticePooledObject> làm kho chứa (Value).Khi cần lấy đạn ra bắn, queue.Dequeue() lấy phần tử đầu hàng với tốc độ $O(1)$; khi đạn bay xong thu hồi về, queue.Enqueue() xếp vào cuối hàng cũng với tốc độ $O(1)$.
+        new Dictionary<GameObject, Queue<PracticePooledObject>>();
 
     private readonly Dictionary<GameObject, Transform> defaultContainers =
         new Dictionary<GameObject, Transform>();
@@ -61,7 +62,7 @@ public class PracticeObjectPoolManager : HaiMonoBehaviour
         }
     }
 
-    private void PrewarmConfiguredPools()//Ngay khi bắt đầu màn chơi (Awake), hàm này đọc danh sách prewarmEntries trên Inspector để tạo sẵn 40 viên đạn Player và 60 viên đạn Boss rồi tắt đi (SetActive(false)) cất vào kho. Nhờ vậy trong lúc giao chiến căng thẳng, game không phải gọi Instantiate cấp phát bộ nhớ mới.
+    private void PrewarmConfiguredPools()
     {
         if (prewarmEntries == null)
         {

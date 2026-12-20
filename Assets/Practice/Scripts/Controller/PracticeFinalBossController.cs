@@ -27,7 +27,7 @@ public class PracticeFinalBossController : HaiMonoBehaviour
         base.OnDisable();
     }
 
-    // Phương thức spawn linh hoạt cho từng Đợt (Wave 1 Mid-Boss vs Wave 2 Final Boss)
+    // Flexible boss spawner supporting both Wave 1 Mid-Boss and Wave 2 Final Boss encounters.
     public bool SpawnBossEncounter(
         string bossTitle = "FINAL BOSS",
         float healthMultiplier = 1f,
@@ -64,7 +64,7 @@ public class PracticeFinalBossController : HaiMonoBehaviour
             return false;
         }
 
-        // Cấu hình số cây máu và hệ số máu riêng cho từng đợt Boss
+        // Configure health scaling and phase count for this encounter.
         PracticeBossAttackController attackController =
             activeBoss.GetComponent<PracticeBossAttackController>();
 
@@ -100,7 +100,7 @@ public class PracticeFinalBossController : HaiMonoBehaviour
         UnsubscribeActiveBoss();
 
         bossDefeated = true;
-        bossSpawned = false; // Reset cờ để đợt sóng sau có thể triệu hồi Boss tiếp theo!
+        bossSpawned = false; // Reset flag so later waves can trigger their boss encounter.
         BossDefeated?.Invoke();
         activeBoss = null;
     }

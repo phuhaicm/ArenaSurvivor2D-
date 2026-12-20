@@ -1,6 +1,6 @@
 
-public interface IPracticeDamageable //interface là một cái khung định nghĩa ra các hành vi mà một class có thể implement
+public interface IPracticeDamageable
 {
     bool IsDead { get; }
-    void TakeDamage(float damage);//giảm máu
+    void TakeDamage(float damage);
 }

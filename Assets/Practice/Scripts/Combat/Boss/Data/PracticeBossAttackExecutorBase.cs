@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public abstract class PracticeBossAttackExecutorBase : HaiMonoBehaviour//file này dùng chung để sinh viên đạn và chuyển đổi góc sang vector có hướng, còn góc bắn cụ thể do các lớp con đảm nhận
+// Base strategy for boss attack patterns; subclasses define firing angles and timing while sharing projectile spawning.
+public abstract class PracticeBossAttackExecutorBase : HaiMonoBehaviour
 {
     public abstract PracticeBossAttackPatternType SupportedPatternType { get; }
 

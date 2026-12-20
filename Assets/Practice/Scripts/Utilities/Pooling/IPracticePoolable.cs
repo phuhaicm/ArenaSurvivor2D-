@@ -1,6 +1,11 @@
-public interface IPracticePoolable//để hàm nào cũng có thể sử dụng được
+public interface IPracticePoolable
 {
-    void OnTakenFromPool();//Đưa toàn bộ các biến đếm thời gian, cờ va chạm, hướng di chuyển và vận tốc vật lý về trạng thái mặc định ban đầu.
-    void OnReturnedToPool();//Chạy ngay khi đối tượng được lấy từ hàng đợi Pool ra và bật SetActive(true) (dùng để tính lại mốc thời gian sống destroyTime hoặc bật lại Collider2D).
-    void ResetRuntimeState();//Chạy ngay trước khi đối tượng bị tắt SetActive(false) để cất vào kho (dùng để tắt Collider2D, dừng Coroutine, xóa vận tốc vật lý).
+    // Invoked right after an instance is activated from the pool.
+    void OnTakenFromPool();
+
+    // Invoked right before an instance is deactivated and returned to the pool.
+    void OnReturnedToPool();
+
+    // Resets runtime counters, velocities, and transient flags to default state.
+    void ResetRuntimeState();
 }

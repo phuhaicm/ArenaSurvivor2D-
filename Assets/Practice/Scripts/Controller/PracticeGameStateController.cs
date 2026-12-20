@@ -44,11 +44,13 @@ public class PracticeGameStateController : HaiMonoBehaviour
     }
     protected bool CanTransition(PracticeGameStates nextState)
     {
-        if (nextState == PracticeGameStates.GameOver)//đoạn này ở trong vì ngoại lệ kiểu dù đang ở trạng thái nào đi nữa thì đều có thể chuyển sang trạng thái over
+        // Any non-GameOver state may transition immediately to GameOver.
+        if (nextState == PracticeGameStates.GameOver)
         {
             return currentState != PracticeGameStates.GameOver;
         }
-        if (currentState == PracticeGameStates.GameOver) return false;// đoạn này là chặn mọi chuyển đổi rời khỏi over
+        // GameOver is terminal until the scene reloads.
+        if (currentState == PracticeGameStates.GameOver) return false;
 
         switch (currentState)
         {

@@ -14,13 +14,13 @@ public abstract class PracticeHealthBase
     protected bool isDead;
 
     public event Action<float> DamageTaken;
-    public event Action<float, float> HealthChanged;//hàm con ko thể nghe được do để ở hàm cha nên phải có notifyhealthchanged
+    public event Action<float, float> HealthChanged;
     public event Action Died;
 
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public float NormalizedHealth =>
-        maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;//tính tỉ lệ máu hiện tại từ 0,0 đến 1,0. Toán tử 3 ngôi bảo vệ chương trình không bao giờ bị lỗi chia cho 0
+        maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
     public bool IsDead => isDead;
 
     protected override void Awake()
@@ -36,7 +36,7 @@ public abstract class PracticeHealthBase
         currentHealth = maxHealth;
         isDead = false;
 
-        NotifyHealthChanged();//để cả lớp cha lẫn lớp con đều phát được thông báo cập nhật thanh máu UI.
+        NotifyHealthChanged();
     }
 
     public virtual void TakeDamage(float damage)
@@ -66,7 +66,7 @@ public abstract class PracticeHealthBase
             return;
         }
 
-        // Health đã thật sự giảm nên mới phát event.
+        // Only notify listeners when health actually decreased.
         DamageTaken?.Invoke(appliedDamage);
         NotifyHealthChanged();
 
